@@ -103,15 +103,21 @@ export class SystemStatusController {
       const svc = connection.workflowService;
       const info: any = await avecDelai(svc.getSystemInfo({}), 6000).catch(() => ({}));
       await avecDelai(svc.describeNamespace({ namespace }), 6000);
+      // 19/12 (vu en vrai) : quand Althaeion reveille l outil, les ouvriers reprennent leur ecoute quelques secondes APRES la
+      // premiere requete. Zero ecouteur : on regarde encore deux fois, 3 s d ecart, avant de dire que personne n ecoute.
       let pollers = 0;
-      try {
-        const q: any = await avecDelai(
-          svc.describeTaskQueue({ namespace, taskQueue: { name: 'main' }, taskQueueType: 1 }),
-          6000
-        );
-        pollers = (q?.pollers || []).length;
-      } catch {
-        pollers = -1;
+      for (let essai = 0; essai < 3; essai += 1) {
+        try {
+          const q: any = await avecDelai(
+            svc.describeTaskQueue({ namespace, taskQueue: { name: 'main' }, taskQueueType: 1 }),
+            6000
+          );
+          pollers = (q?.pollers || []).length;
+        } catch {
+          pollers = -1;
+        }
+        if (pollers !== 0) break;
+        await new Promise((r) => setTimeout(r, 3000));
       }
       return {
         server: { variant: 'success', message: `Connected (${address}, namespace ${namespace})` },
