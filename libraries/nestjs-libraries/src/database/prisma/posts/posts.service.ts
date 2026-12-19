@@ -335,6 +335,10 @@ export class PostsService {
     });
   }
 
+  getPostsListCounts(orgId: string, query: GetPostsListDto) {
+    return this._postRepository.getPostsListCounts(orgId, query);
+  }
+
   async getPostsList(orgId: string, query: GetPostsListDto) {
     return minifyPostsList(
       await this._postRepository.getPostsList(orgId, query)

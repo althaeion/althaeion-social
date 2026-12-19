@@ -20,6 +20,8 @@ Next.js), so they behave as native Postiz features:
   Telegram, chunked media uploads, stock media (Unsplash and Giphy, with the user's own keys).
 - **Safe HTTP fetcher**: every outbound fetch revalidates each redirect against private and
   link-local addresses.
+- parts were ported from **Mixpost** by Inovector (https://github.com/inovector/mixpost, AGPL-3.0-or-later), rewritten
+  in TypeScript/React: the Pixelfed channel and its preview, and the System status and Logs pages.
 
 The database models for these features are added to `schema.prisma`; Postiz applies them with
 its usual `prisma db push` at start.

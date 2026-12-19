@@ -138,6 +138,14 @@ export class PostsController {
     return this._postsService.getPostsList(org.id, query);
   }
 
+  @Get('/list/counts')
+  async getPostsListCounts(
+    @GetOrgFromRequest() org: Organization,
+    @Query() query: GetPostsListDto
+  ) {
+    return this._postsService.getPostsListCounts(org.id, query);
+  }
+
   @Get('/old')
   oldPosts(
     @GetOrgFromRequest() org: Organization,

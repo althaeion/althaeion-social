@@ -2,6 +2,8 @@
 
 import { useCalendar, ListStateFilter } from '@gitroom/frontend/components/launches/calendar.context';
 import clsx from 'clsx';
+import { debutSemaine, finSemaine } from '@gitroom/frontend/components/launches/helpers/week.start.utils';
+import { ListFiltersComponent } from '@gitroom/frontend/components/launches/list.filters.component';
 import dayjs from 'dayjs';
 import { useCallback } from 'react';
 import { SelectCustomer } from '@gitroom/frontend/components/launches/select.customer';
@@ -24,8 +26,8 @@ function getDateRange(
       };
     case 'week':
       return {
-        startDate: date.startOf('isoWeek').format('YYYY-MM-DD'),
-        endDate: date.endOf('isoWeek').format('YYYY-MM-DD'),
+        startDate: debutSemaine(date).format('YYYY-MM-DD'),
+        endDate: finSemaine(date).format('YYYY-MM-DD'),
       };
     case 'month':
       return {
@@ -272,6 +274,7 @@ export const Filters = () => {
     { value: 'scheduled', label: t('scheduled', 'Scheduled') },
     { value: 'draft', label: t('draft', 'Draft') },
     { value: 'published', label: t('published', 'Published') },
+    { value: 'failed', label: t('failed', 'Failed') },
   ];
 
   const previousPage = useCallback(() => {
@@ -420,12 +423,19 @@ export const Filters = () => {
                 )}
               >
                 {option.label}
+                {calendar.listCounts ? (
+                  <span className="ms-[6px] opacity-60 tabular-nums">
+                    {calendar.listCounts[option.value] ?? 0}
+                  </span>
+                ) : null}
               </div>
             ))}
           </div>
+          <ListFiltersComponent />
           <div className="flex-1" />
         </div>
       )}
+      {!isListView && <ListFiltersComponent />}
       <SelectCustomer
         customer={calendar.customer as string}
         onChange={(customer: string) => setCustomer(customer)}

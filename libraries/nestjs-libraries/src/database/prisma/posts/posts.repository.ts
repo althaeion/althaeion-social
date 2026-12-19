@@ -22,6 +22,10 @@ dayjs.extend(weekOfYear);
 dayjs.extend(isSameOrAfter);
 dayjs.extend(utc);
 
+// ALTHAEION (18/12, Mixpost) : « a,b,c » -> ['a','b','c'] (au plus 100, vides retires).
+const listeIds = (s?: string) =>
+  String(s || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 100);
+
 @Injectable()
 export class PostsRepository {
   constructor(
@@ -161,6 +165,15 @@ export class PostsRepository {
           deletedAt: null,
           organizationId: orgId,
         },
+        ...(query.search?.trim()
+          ? { content: { contains: query.search.trim(), mode: 'insensitive' as const } }
+          : {}),
+        ...(listeIds(query.integrations).length
+          ? { integrationId: { in: listeIds(query.integrations) } }
+          : {}),
+        ...(listeIds(query.tags).length
+          ? { tags: { some: { tagId: { in: listeIds(query.tags) } } } }
+          : {}),
         deletedAt: null,
         parentPostId: null,
         ...(query.customer
@@ -235,6 +248,8 @@ export class PostsRepository {
         ? { state: State.DRAFT }
         : stateFilter === 'published'
         ? { state: State.PUBLISHED }
+        : stateFilter === 'failed'
+        ? { state: State.ERROR }
         : {
             state: {
               in: [State.QUEUE, State.DRAFT, State.PUBLISHED, State.ERROR],
@@ -242,7 +257,7 @@ export class PostsRepository {
           };
 
     const orderDirection: 'asc' | 'desc' =
-      stateFilter === 'published' ? 'desc' : 'asc';
+      stateFilter === 'published' || stateFilter === 'failed' ? 'desc' : 'asc';
 
     const where = {
       AND: [
@@ -257,13 +272,22 @@ export class PostsRepository {
       ...stateAndDate,
       // Published posts were already posted (publishDate in the past), so fetch
       // all of them; everything else stays upcoming. Ordering handles the rest.
-      ...(stateFilter === 'published'
+      ...(stateFilter === 'published' || stateFilter === 'failed'
         ? {}
         : { publishDate: { gte: dayjs.utc().toDate() } }),
       deletedAt: null as Date | null,
       parentPostId: null as string | null,
       intervalInDays: null as number | null,
 
+      ...(query.search?.trim()
+        ? { content: { contains: query.search.trim(), mode: 'insensitive' as const } }
+        : {}),
+      ...(listeIds(query.tags).length
+        ? { tags: { some: { tagId: { in: listeIds(query.tags) } } } }
+        : {}),
+      ...(listeIds(query.integrations).length
+        ? { integrationId: { in: listeIds(query.integrations) } }
+        : {}),
       integration: {
         deletedAt: null as any,
         organizationId: orgId,
@@ -318,6 +342,15 @@ export class PostsRepository {
       limit,
       hasMore: skip + posts.length < total,
     };
+  }
+
+  // ALTHAEION (18/12, Mixpost) : combien de publications dans chaque onglet, avec les memes filtres que la liste.
+  async getPostsListCounts(orgId: string, query: GetPostsListDto) {
+    const etats = ['all', 'scheduled', 'draft', 'published', 'failed'] as const;
+    const totaux = await Promise.all(
+      etats.map((state) => this.getPostsList(orgId, { ...query, state, page: 0, limit: 1 }).then((r) => r.total))
+    );
+    return Object.fromEntries(etats.map((e, i) => [e, totaux[i]]));
   }
 
   async deletePost(orgId: string, group: string) {

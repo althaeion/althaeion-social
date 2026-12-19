@@ -17,6 +17,7 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { Post, Integration, Tags } from '@prisma/client';
 import { useSearchParams } from 'next/navigation';
 import isoWeek from 'dayjs/plugin/isoWeek';
+import { debutSemaine, finSemaine } from '@gitroom/frontend/components/launches/helpers/week.start.utils';
 import weekOfYear from 'dayjs/plugin/weekOfYear';
 import { extend } from 'dayjs';
 import useCookie from 'react-use-cookie';
@@ -26,7 +27,7 @@ import { expandPostsList, expandPosts } from '@gitroom/helpers/utils/posts.list.
 extend(isoWeek);
 extend(weekOfYear);
 
-export type ListStateFilter = 'all' | 'scheduled' | 'draft' | 'published';
+export type ListStateFilter = 'all' | 'scheduled' | 'draft' | 'published' | 'failed';
 
 export const CalendarContext = createContext({
   startDate: newDayjs().startOf('isoWeek').format('YYYY-MM-DD'),
@@ -84,6 +85,20 @@ export const CalendarContext = createContext({
   setListState: (state: ListStateFilter) => {
     /** empty **/
   },
+  // ALTHAEION (18/12, Mixpost) : recherche, filtres et nombres par onglet de la liste.
+  listSearch: '',
+  setListSearch: (search: string) => {
+    /** empty **/
+  },
+  listTags: [] as string[],
+  setListTags: (tags: string[]) => {
+    /** empty **/
+  },
+  listIntegrations: [] as string[],
+  setListIntegrations: (ids: string[]) => {
+    /** empty **/
+  },
+  listCounts: null as null | Partial<Record<ListStateFilter, number>>,
 });
 
 export interface Integrations {
@@ -121,8 +136,8 @@ function getDateRange(display: string, referenceDate?: string) {
       };
     case 'week':
       return {
-        startDate: date.startOf('isoWeek').format('YYYY-MM-DD'),
-        endDate: date.endOf('isoWeek').format('YYYY-MM-DD'),
+        startDate: debutSemaine(date).format('YYYY-MM-DD'),
+        endDate: finSemaine(date).format('YYYY-MM-DD'),
       };
     case 'month':
       return {
@@ -131,8 +146,8 @@ function getDateRange(display: string, referenceDate?: string) {
       };
     default:
       return {
-        startDate: date.startOf('isoWeek').format('YYYY-MM-DD'),
-        endDate: date.endOf('isoWeek').format('YYYY-MM-DD'),
+        startDate: debutSemaine(date).format('YYYY-MM-DD'),
+        endDate: finSemaine(date).format('YYYY-MM-DD'),
       };
   }
 }
@@ -153,6 +168,21 @@ export const CalendarWeekProvider: FC<{
   const [listState, setListStateRaw] = useState<ListStateFilter>('all');
   const setListState = useCallback((next: ListStateFilter) => {
     setListStateRaw(next);
+    setListPage(0);
+  }, []);
+  const [listSearch, setListSearchRaw] = useState('');
+  const [listTags, setListTagsRaw] = useState<string[]>([]);
+  const [listIntegrations, setListIntegrationsRaw] = useState<string[]>([]);
+  const setListSearch = useCallback((s: string) => {
+    setListSearchRaw(s);
+    setListPage(0);
+  }, []);
+  const setListTags = useCallback((t: string[]) => {
+    setListTagsRaw(t);
+    setListPage(0);
+  }, []);
+  const setListIntegrations = useCallback((i: string[]) => {
+    setListIntegrationsRaw(i);
     setListPage(0);
   }, []);
 
@@ -179,8 +209,11 @@ export const CalendarWeekProvider: FC<{
       startDate: filters.startDate,
       endDate: filters.endDate,
       customer: filters?.customer?.toString() || '',
+      search: listSearch,
+      tags: listTags.join(','),
+      integrations: listIntegrations.join(','),
     }).toString();
-  }, [filters]);
+  }, [filters, listSearch, listTags, listIntegrations]);
 
   // Calendar view data fetcher
   const loadData = useCallback(async () => {
@@ -189,6 +222,9 @@ export const CalendarWeekProvider: FC<{
       customer: filters?.customer?.toString() || '',
       startDate: newDayjs(filters.startDate).startOf('day').utc().format(),
       endDate: newDayjs(filters.endDate).endOf('day').utc().format(),
+      search: listSearch,
+      tags: listTags.join(','),
+      integrations: listIntegrations.join(','),
     }).toString();
 
     const data = await (await fetch(`/posts?${modifiedParams}`)).json();
@@ -202,8 +238,11 @@ export const CalendarWeekProvider: FC<{
       limit: '100',
       customer: filters?.customer?.toString() || '',
       state: listState,
+      search: listSearch,
+      tags: listTags.join(','),
+      integrations: listIntegrations.join(','),
     }).toString();
-  }, [listPage, filters.customer, listState]);
+  }, [listPage, filters.customer, listState, listSearch, listTags, listIntegrations]);
 
   const loadListData = useCallback(async () => {
     const response = await fetch(`/posts/list?${listParams}`);
@@ -302,6 +341,22 @@ export const CalendarWeekProvider: FC<{
   const listTotal = listData?.total || 0;
   const listTotalPages = Math.ceil(listTotal / 100);
 
+  const countParams = useMemo(
+    () =>
+      new URLSearchParams({
+        customer: filters?.customer?.toString() || '',
+        search: listSearch,
+        tags: listTags.join(','),
+        integrations: listIntegrations.join(','),
+      }).toString(),
+    [filters.customer, listSearch, listTags, listIntegrations]
+  );
+  const { data: listCounts, mutate: mutateCounts } = useSWR(
+    filters.display === 'list' ? `/posts-list-counts-${countParams}` : null,
+    async () => (await fetch(`/posts/list/counts?${countParams}`)).json(),
+    { revalidateOnFocus: false }
+  );
+
   const changeDate = useCallback(
     (id: string, date: dayjs.Dayjs) => {
       setInternalData((d) =>
@@ -329,7 +384,8 @@ export const CalendarWeekProvider: FC<{
   const reloadCalendarView = useCallback(() => {
     mutateCalendar();
     mutateList();
-  }, [mutateCalendar, mutateList]);
+    mutateCounts();
+  }, [mutateCalendar, mutateList, mutateCounts]);
 
   // Determine loading state based on current view
   const loading = filters.display === 'list' ? listIsLoading : calendarIsLoading;
@@ -355,6 +411,13 @@ export const CalendarWeekProvider: FC<{
         setListPage,
         listState,
         setListState,
+        listSearch,
+        setListSearch,
+        listTags,
+        setListTags,
+        listIntegrations,
+        setListIntegrations,
+        listCounts: listCounts && !listCounts.statusCode ? listCounts : null,
       }}
     >
       {children}

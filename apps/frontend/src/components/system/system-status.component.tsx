@@ -1,0 +1,165 @@
+'use client';
+
+// ALTHAEION (18/12) — page « System status », portee de Mixpost (resources/js/Pages/System/Status.vue, AGPL-3.0-or-later) :
+// trois onglets (Health, Versions, Server & drivers), un badge colore par ligne, et « Copy report » qui copie
+// le meme rapport texte que Mixpost pour un ticket d aide.
+import React, { FC, useCallback, useMemo, useState } from 'react';
+import useSWR from 'swr';
+import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
+import { useToaster } from '@gitroom/react/toaster/toaster';
+import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
+
+type Variant = 'success' | 'warning' | 'error';
+interface HealthRow { key: string; label: string; variant: Variant; message: string; hint?: string }
+interface KV { label: string; value: string }
+interface StatusResponse { checkedAt: string; health: HealthRow[]; versions: KV[]; drivers: KV[] }
+
+const TABS = [
+  { key: 'health', label: 'Health' },
+  { key: 'versions', label: 'Versions' },
+  { key: 'drivers', label: 'Server & drivers' },
+] as const;
+
+const PASTILLE: Record<Variant, string> = {
+  success: 'bg-[#1f9d55]/15 text-[#1f9d55]',
+  warning: 'bg-[#d98a00]/15 text-[#b87500]',
+  error: 'bg-[#d64545]/15 text-[#d64545]',
+};
+
+const Badge: FC<{ variant: Variant; children: React.ReactNode }> = ({ variant, children }) => (
+  <span className={`inline-flex items-center gap-[6px] rounded-full px-[10px] h-[24px] text-[12px] font-[600] whitespace-nowrap ${PASTILLE[variant]}`}>
+    <span className="w-[6px] h-[6px] rounded-full bg-current" />
+    {children}
+  </span>
+);
+
+export const SystemStatusComponent: FC = () => {
+  const fetch = useFetch();
+  const toaster = useToaster();
+  const [tab, setTab] = useState<(typeof TABS)[number]['key']>('health');
+
+  const load = useCallback(async () => {
+    const res = await fetch('/system/status');
+    if (!res.ok) {
+      throw new Error(res.status === 403 ? 'Only workspace admins can see the system status.' : `The status could not be loaded (${res.status}).`);
+    }
+    return (await res.json()) as StatusResponse;
+  }, []);
+
+  const { data, error, isLoading, mutate, isValidating } = useSWR('system-status', load, { revalidateOnFocus: false });
+
+  const rapport = useMemo(() => {
+    if (!data) return '';
+    let s = '## Describe your issue\n\n---\n## Health\n\n';
+    for (const h of data.health) s += `**${h.label}**: ${h.message}\n`;
+    s += '\n## Versions\n\n';
+    for (const v of data.versions) s += `**${v.label}**: ${v.value}\n`;
+    s += '\n## Server & drivers\n\n';
+    for (const d of data.drivers) s += `**${d.label}**: ${d.value}\n`;
+    return s;
+  }, [data]);
+
+  const copier = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(rapport);
+      toaster.show('System status copied to clipboard', 'success');
+    } catch {
+      toaster.show('The report could not be copied to the clipboard', 'warning');
+    }
+  }, [rapport]);
+
+  const resume = useMemo(() => {
+    const h = data?.health || [];
+    return {
+      error: h.filter((x) => x.variant === 'error').length,
+      warning: h.filter((x) => x.variant === 'warning').length,
+    };
+  }, [data]);
+
+  return (
+    <div className="flex flex-col gap-[16px] w-full max-w-[1100px] mx-auto">
+      <div className="flex items-center gap-[12px]">
+        <div className="flex flex-col flex-1">
+          <h1 className="text-[22px] font-[600]">System status</h1>
+          <div className="text-[13px] text-textItemBlur">
+            {data
+              ? resume.error
+                ? `${resume.error} problem(s) need attention`
+                : resume.warning
+                ? `Everything works, ${resume.warning} warning(s)`
+                : 'Everything works'
+              : 'Checking the services…'}
+            {data && ` · checked ${new Date(data.checkedAt).toLocaleTimeString()}`}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => mutate()}
+          disabled={isValidating}
+          className="h-[36px] px-[14px] rounded-[10px] border border-newBorder text-[13px] font-[600] hover:bg-newBgLineColor disabled:opacity-50"
+        >
+          {isValidating ? 'Checking…' : 'Check again'}
+        </button>
+        <button
+          type="button"
+          onClick={copier}
+          disabled={!data}
+          className="h-[36px] px-[14px] rounded-[10px] bg-textColor text-newBgColorInner text-[13px] font-[600] disabled:opacity-50"
+        >
+          Copy report
+        </button>
+      </div>
+
+      <div className="flex gap-[16px] mobile:flex-col">
+        <div role="tablist" className="flex flex-col gap-[4px] w-[200px] mobile:w-full mobile:flex-row">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              role="tab"
+              aria-selected={tab === t.key}
+              onClick={() => setTab(t.key)}
+              className={`text-start h-[36px] px-[12px] rounded-[10px] text-[14px] ${
+                tab === t.key ? 'bg-newBgLineColor font-[600]' : 'text-textItemBlur hover:bg-newBgLineColor'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex-1 min-w-0 rounded-[14px] border border-newBorder overflow-hidden">
+          {isLoading ? (
+            <div className="p-[30px] flex justify-center"><LoadingComponent /></div>
+          ) : error ? (
+            <div className="p-[20px] text-[14px] text-[#d64545]">{String(error.message || error)}</div>
+          ) : tab === 'health' ? (
+            <table className="w-full text-[14px]">
+              <tbody>
+                {data!.health.map((h) => (
+                  <tr key={h.key} className="border-b border-newBorder last:border-b-0 hover:bg-newBgLineColor">
+                    <td className="p-[14px] w-[230px] align-top"><Badge variant={h.variant}>{h.label}</Badge></td>
+                    <td className="p-[14px]">
+                      <div>{h.message}</div>
+                      {!!h.hint && <div className="text-[12px] text-textItemBlur mt-[2px] break-words">{h.hint}</div>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <table className="w-full text-[14px]">
+              <tbody>
+                {(tab === 'versions' ? data!.versions : data!.drivers).map((v) => (
+                  <tr key={v.label} className="border-b border-newBorder last:border-b-0 hover:bg-newBgLineColor">
+                    <td className="p-[14px] w-[230px] font-[600]">{v.label}</td>
+                    <td className="p-[14px] break-all tabular-nums">{v.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

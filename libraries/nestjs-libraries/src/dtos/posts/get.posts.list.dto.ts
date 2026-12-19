@@ -5,10 +5,11 @@ import {
   Min,
   Max,
   IsIn,
+  MaxLength,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
 
-export type PostListStateFilter = 'all' | 'scheduled' | 'draft' | 'published';
+export type PostListStateFilter = 'all' | 'scheduled' | 'draft' | 'published' | 'failed';
 
 export class GetPostsListDto {
   @IsOptional()
@@ -29,6 +30,23 @@ export class GetPostsListDto {
   customer?: string;
 
   @IsOptional()
-  @IsIn(['all', 'scheduled', 'draft', 'published'])
+  @IsIn(['all', 'scheduled', 'draft', 'published', 'failed'])
   state?: PostListStateFilter = 'all';
+
+  // ALTHAEION (18/12, Mixpost) : recherche et filtres de la liste.
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  search?: string;
+
+  // identifiants separes par des virgules
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  tags?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  integrations?: string;
 }

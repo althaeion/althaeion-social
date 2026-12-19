@@ -31,6 +31,12 @@ const MetricComponent = () => {
     localStorage.setItem('timezone', value);
     dayjs.tz.setDefault(value);
   };
+  // ALTHAEION (18/12, Mixpost « Week starts on ») : le premier jour des vues semaine et mois.
+  const [weekStart, setWeekStart] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('weekStart') === '0' ? '0' : '1'));
+  const changeWeekStart = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    setWeekStart(event.target.value);
+    localStorage.setItem('weekStart', event.target.value);
+  };
   return (
     <div className="my-[16px] mt-[16px] bg-sixth border-fifth border rounded-[4px] p-[24px] flex flex-col gap-[24px]">
       <div className="mt-[4px]">Date Metrics</div>
@@ -43,6 +49,12 @@ const MetricComponent = () => {
             {metric.label}
           </option>
         ))}
+      </Select>
+
+      <div className="mt-[4px]">Week starts on</div>
+      <Select name="weekStart" disableForm={true} label="" onChange={changeWeekStart} value={weekStart}>
+        <option value="1">Monday</option>
+        <option value="0">Sunday</option>
       </Select>
 
       {/*<div className="mt-[4px]">Current Timezone</div>*/}

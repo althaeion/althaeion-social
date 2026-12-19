@@ -32,6 +32,7 @@ import 'dayjs/locale/vi';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import clsx from 'clsx';
+import { premierJourSemaine } from '@gitroom/frontend/components/launches/helpers/week.start.utils';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { ExistingDataContextProvider } from '@gitroom/frontend/components/launches/helpers/use.existing.data';
 import { useDrag, useDrop } from 'react-dnd';
@@ -418,9 +419,10 @@ export const MonthView = () => {
     dayjs.locale(currentLanguage);
 
     const days = [];
-    // Starting from Monday (1) to Sunday (7)
-    for (let i = 1; i <= 7; i++) {
-      days.push(newDayjs().day(i).format('dddd'));
+    // ALTHAEION (18/12, Mixpost) : a partir du premier jour choisi (lundi par defaut)
+    const premier = premierJourSemaine();
+    for (let i = 0; i < 7; i++) {
+      days.push(newDayjs().day((premier + i) % 7).format('dddd'));
     }
     return days;
   }, [i18next.resolvedLanguage]);
@@ -433,8 +435,8 @@ export const MonthView = () => {
     const startOfMonth = newDayjs(new Date(currentYear, currentMonth, 1));
 
     // Calculate the day offset for Monday (isoWeekday() returns 1 for Monday)
-    const startDayOfWeek = startOfMonth.isoWeekday(); // 1 for Monday, 7 for Sunday
-    const daysBeforeMonth = startDayOfWeek - 1; // Days to show from the previous month
+    // ALTHAEION (18/12, Mixpost) : jours du mois precedent jusqu au premier jour de semaine choisi
+    const daysBeforeMonth = (startOfMonth.day() - premierJourSemaine() + 7) % 7;
 
     // Get the start date (Monday of the first week that includes this month)
     const calendarStartDate = startOfMonth.subtract(daysBeforeMonth, 'day');
@@ -496,10 +498,40 @@ export const ListView = () => {
       ? t('no_draft_posts', 'No draft posts')
       : listState === 'published'
       ? t('no_published_posts', 'No published posts')
+      : listState === 'failed'
+      ? t('no_failed_posts', 'No failed posts')
       : t('no_posts', 'No posts');
 
   // Use shared post actions hook
   const { editPost, deletePost, copyDebugJson, openStatistics, openMissingRelease } = usePostActions();
+
+  // ALTHAEION (18/12, Mixpost) : selection de plusieurs publications et suppression groupee.
+  const listFetch = useFetch();
+  const listToaster = useToaster();
+  const { reloadCalendarView } = useCalendar();
+  const [choisis, setChoisis] = useState<string[]>([]);
+  useEffect(() => {
+    setChoisis((c) => c.filter((g) => listPosts.some((p: any) => p.group === g)));
+  }, [listPosts]);
+  const basculer = useCallback(
+    (group: string) =>
+      setChoisis((c) => (c.includes(group) ? c.filter((g) => g !== group) : [...c, group])),
+    []
+  );
+  const supprimerChoisis = useCallback(async () => {
+    if (!choisis.length) return;
+    if (!(await deleteDialog(`Delete ${choisis.length} selected post(s)? This cannot be undone.`, 'Delete'))) return;
+    const resultats = await Promise.allSettled(
+      choisis.map((g) => listFetch(`/posts/${encodeURIComponent(g)}`, { method: 'DELETE' }).then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+      }))
+    );
+    const ratees = resultats.filter((r) => r.status === 'rejected').length;
+    if (ratees) listToaster.show(`${ratees} post(s) could not be deleted`, 'warning');
+    else listToaster.show('Selected posts deleted', 'success');
+    setChoisis([]);
+    reloadCalendarView();
+  }, [choisis]);
 
   // Group posts by date
   const groupedPosts = useMemo(() => {
@@ -532,6 +564,13 @@ export const ListView = () => {
 
   return (
     <div className="flex flex-col gap-[10px] flex-1 relative">
+      {!!choisis.length && (
+        <div className="absolute z-[20] bottom-[16px] start-1/2 -translate-x-1/2 rtl:translate-x-1/2 flex items-center gap-[12px] rounded-[12px] border border-newTableBorder bg-newBgColorInner shadow-lg px-[14px] h-[48px] text-[14px]">
+          <span className="tabular-nums font-[600]">{choisis.length} selected</span>
+          <button type="button" onClick={() => setChoisis([])} className="h-[32px] px-[10px] rounded-[8px] hover:bg-boxFocused">Clear</button>
+          <button type="button" onClick={supprimerChoisis} className="h-[32px] px-[12px] rounded-[8px] bg-[#d64545] text-white font-[600]">Delete</button>
+        </div>
+      )}
       <div className="absolute start-0 top-0 w-full h-full flex flex-col overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor">
         {groupedPosts.map(([dateKey, datePosts]) => (
           <Fragment key={dateKey}>
@@ -540,6 +579,15 @@ export const ListView = () => {
             </div>
             <div className="flex flex-col gap-[10px] mb-[20px] px-[10px]">
               {datePosts.map((post) => (
+                <div key={post.id} className="flex items-start gap-[8px]">
+                <input
+                  type="checkbox"
+                  aria-label="Select post"
+                  className="mt-[14px] w-[16px] h-[16px] shrink-0 cursor-pointer accent-current"
+                  checked={choisis.includes(post.group)}
+                  onChange={() => basculer(post.group)}
+                />
+                <div className="flex-1 min-w-0">
                 <CalendarItem
                   key={post.id}
                   display="day"
@@ -556,6 +604,8 @@ export const ListView = () => {
                   deletePost={deletePost(post)}
                   showTime={true}
                 />
+                </div>
+                </div>
               ))}
             </div>
           </Fragment>
