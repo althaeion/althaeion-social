@@ -20,6 +20,10 @@ import { HttpExceptionFilter } from '@gitroom/nestjs-libraries/services/exceptio
 import { ConfigurationChecker } from '@gitroom/helpers/configuration/configuration.checker';
 import { startMcp } from '@gitroom/nestjs-libraries/chat/start.mcp';
 
+// ALTHAEION (19/12) : cles des reseaux saisies dans la page Services (Mixpost), relues toutes les 30 s.
+import { demarrerServices } from '@gitroom/nestjs-libraries/services/services.overrides';
+demarrerServices();
+
 async function start() {
   const app = await NestFactory.create(AppModule, {
     rawBody: true,

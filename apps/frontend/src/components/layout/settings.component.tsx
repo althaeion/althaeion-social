@@ -32,6 +32,8 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { SVGLine } from '@gitroom/frontend/components/launches/launches.component';
 import { GlobalSettings } from '@gitroom/frontend/components/settings/global.settings';
 import { ApprovedAppsComponent } from '@gitroom/frontend/components/approved-apps/approved-apps.component';
+import { ServicesComponent } from '@gitroom/frontend/components/settings/services.component';
+import { TwoFactorComponent } from '@gitroom/frontend/components/settings/two-factor.component';
 export const SettingsPopup: FC<{
   getRef?: Ref<any>;
 }> = (props) => {
@@ -87,6 +89,8 @@ export const SettingsPopup: FC<{
   const list = useMemo(() => {
     const arr = [];
     arr.push({ tab: 'global_settings', label: t('global_settings', 'Global Settings') });
+    // ALTHAEION (19/12, Mixpost) : double authentification de son propre compte.
+    arr.push({ tab: 'security', label: 'Security' });
     // Populate tabs based on user permissions
     if (user?.tier?.team_members && isGeneral) {
       arr.push({ tab: 'teams', label: t('teams', 'Teams') });
@@ -107,6 +111,10 @@ export const SettingsPopup: FC<{
       arr.push({ tab: 'api', label: t('developers', 'Developers') });
     }
     arr.push({ tab: 'approved_apps', label: t('approved_apps', 'Approved Apps') });
+    // ALTHAEION (19/12, Mixpost « Services ») : les cles des reseaux, pour l administrateur.
+    if (['ADMIN', 'SUPERADMIN'].includes((user as any)?.role)) {
+      arr.push({ tab: 'services', label: 'Services' });
+    }
 
     return arr;
   }, [user, isGeneral, showLogout, t]);
@@ -203,6 +211,18 @@ export const SettingsPopup: FC<{
                     <PublicComponent />
                   </div>
                 )}
+
+              {tab === 'security' && (
+                <div>
+                  <TwoFactorComponent />
+                </div>
+              )}
+
+              {tab === 'services' && ['ADMIN', 'SUPERADMIN'].includes((user as any)?.role) && (
+                <div>
+                  <ServicesComponent />
+                </div>
+              )}
 
               {tab === 'approved_apps' && (
                 <div>

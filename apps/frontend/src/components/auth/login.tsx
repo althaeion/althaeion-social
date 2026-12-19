@@ -25,6 +25,10 @@ export function Login() {
   const t = useT();
   const [loading, setLoading] = useState(false);
   const [notActivated, setNotActivated] = useState(false);
+  // ALTHAEION (19/12, Mixpost) : etape du code quand la double authentification est active.
+  const [deuxFacteurs, setDeuxFacteurs] = useState(false);
+  const [code, setCode] = useState('');
+  const [erreurCode, setErreurCode] = useState('');
   const { isGeneral, neynarClientId, billingEnabled, genericOauth } =
     useVariables();
   const resolver = useMemo(() => {
@@ -46,8 +50,24 @@ export function Login() {
       body: JSON.stringify({
         ...data,
         provider: 'LOCAL',
+        ...(deuxFacteurs ? { twoFactorCode: code.trim() } : {}),
       }),
     });
+    if (login.status === 200 && !login.headers.get('reload')) {
+      const j = await login.json().catch(() => ({}));
+      if (j?.twoFactor) {
+        setDeuxFacteurs(true);
+        setErreurCode('');
+        setLoading(false);
+        return;
+      }
+    }
+    if ((deuxFacteurs && login.status === 400) || login.status === 429) {
+      setDeuxFacteurs(true);
+      setErreurCode(await login.text());
+      setLoading(false);
+      return;
+    }
     if (login.status === 400) {
       const errorMessage = await login.text();
       if (errorMessage === 'User is not activated') {
@@ -110,6 +130,29 @@ export function Login() {
                   placeholder={t('label_password', 'Password')}
                 />
               </div>
+              {deuxFacteurs && (
+                <div className="flex flex-col gap-[6px]">
+                  <label htmlFor="code-2fa" className="text-[14px]">
+                    Authentication code
+                  </label>
+                  <div className="bg-newBgColorInner h-[42px] border-newTableBorder border rounded-[8px] flex items-center">
+                    <input
+                      id="code-2fa"
+                      autoFocus
+                      autoComplete="one-time-code"
+                      inputMode="text"
+                      className="h-full bg-transparent outline-none flex-1 text-[14px] text-textColor px-[16px]"
+                      placeholder="6-digit code or a recovery code"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                    />
+                  </div>
+                  <div className="text-[12px] opacity-70">
+                    Open your authenticator app, or use one of your recovery codes.
+                  </div>
+                  {!!erreurCode && <div className="text-red-400 text-[12px]">{erreurCode}</div>}
+                </div>
+              )}
               {notActivated && (
                 <div className="bg-amber-500/10 border border-amber-500/30 rounded-[10px] p-4 mb-4">
                   <p className="text-amber-400 text-sm mb-2">

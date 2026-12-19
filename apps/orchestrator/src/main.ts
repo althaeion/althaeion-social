@@ -10,6 +10,10 @@ import { AppModule } from '@gitroom/orchestrator/app.module';
 import * as dns from 'node:dns';
 dns.setDefaultResultOrder('ipv4first');
 
+// ALTHAEION (19/12) : cles des reseaux saisies dans la page Services (Mixpost), relues toutes les 30 s.
+import { demarrerServices } from '@gitroom/nestjs-libraries/services/services.overrides';
+demarrerServices();
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.enableShutdownHooks();

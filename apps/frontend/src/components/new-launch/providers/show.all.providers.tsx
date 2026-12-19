@@ -124,6 +124,10 @@ export const Providers = [
     component: MastodonProvider,
   },
   {
+    identifier: 'mastodon-custom',
+    component: MastodonProvider,
+  },
+  {
     identifier: 'pixelfed',
     component: PixelfedProvider,
   },

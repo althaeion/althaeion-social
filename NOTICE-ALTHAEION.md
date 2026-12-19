@@ -21,7 +21,10 @@ Next.js), so they behave as native Postiz features:
 - **Safe HTTP fetcher**: every outbound fetch revalidates each redirect against private and
   link-local addresses.
 - parts were ported from **Mixpost** by Inovector (https://github.com/inovector/mixpost, AGPL-3.0-or-later), rewritten
-  in TypeScript/React: the Pixelfed channel and its preview, and the System status and Logs pages.
+  in TypeScript/React: the Pixelfed channel and its preview, the System status and Logs pages, the list view
+  (Failed tab, counts, search, tag and account filters, bulk delete), week start and timezone settings,
+  Mastodon on any server, the Services page (network app keys entered in the app, stored encrypted) and
+  two-factor authentication (authenticator app codes and one-time recovery codes).
 
 The database models for these features are added to `schema.prisma`; Postiz applies them with
 its usual `prisma db push` at start.

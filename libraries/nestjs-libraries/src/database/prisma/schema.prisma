@@ -1309,3 +1309,19 @@ model AutopilotRun {
   @@index([autopilotId])
   @@index([createdAt])
 }
+
+// ALTHAEION (19/12) — page « Services » (Mixpost) : cles des applications des reseaux, saisies dans l interface, chiffrees.
+model ServiceSetting {
+  name      String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// ALTHAEION (19/12) — double authentification (Mixpost) : a part de User, car Postiz signe l utilisateur entier dans la session.
+model TwoFactor {
+  userId        String    @id
+  secret        String
+  confirmedAt   DateTime?
+  recoveryCodes String?
+  updatedAt     DateTime  @updatedAt
+}

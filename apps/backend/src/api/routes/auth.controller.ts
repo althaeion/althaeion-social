@@ -1,3 +1,5 @@
+import { actif2fa, noterEchec, tropDEssais, verifier2fa } from '@gitroom/nestjs-libraries/services/two.factor';
+import { AuthService as AuthChecker } from '@gitroom/helpers/auth/auth.service';
 import {
   Body,
   Controller,
@@ -133,6 +135,26 @@ export class AuthController {
         userAgent,
         getOrgFromCookie
       );
+
+      // ALTHAEION (19/12, Mixpost) : double authentification. Mot de passe juste + 2FA active -> on demande le code
+      // AVANT de poser la session ; 6 essais rates par minute au plus (comme Mixpost).
+      const idUtilisateur = (AuthChecker.verifyJWT(jwt) as any)?.id as string | undefined;
+      if (idUtilisateur && (await actif2fa(idUtilisateur))) {
+        const cle = 'login:' + idUtilisateur;
+        if (tropDEssais(cle)) {
+          response.status(429).send('Too many attempts: wait a minute and try again');
+          return;
+        }
+        if (!body.twoFactorCode) {
+          response.status(200).json({ login: false, twoFactor: true });
+          return;
+        }
+        if (!(await verifier2fa(idUtilisateur, body.twoFactorCode))) {
+          noterEchec(cle);
+          response.status(400).send('This code is not valid');
+          return;
+        }
+      }
 
       response.cookie('auth', jwt, {
         domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),

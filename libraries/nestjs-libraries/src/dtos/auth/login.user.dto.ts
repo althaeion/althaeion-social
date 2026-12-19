@@ -4,6 +4,7 @@ import {
   IsString,
   MinLength,
   ValidateIf,
+  IsOptional,
 } from 'class-validator';
 import { Provider } from '@prisma/client';
 
@@ -28,4 +29,9 @@ export class LoginUserDto {
   email: string;
 
   datafast_visitor_id: string;
+
+  // ALTHAEION (19/12, Mixpost) : code de l appli d authentification ou code de secours, quand la double authentification est active.
+  @IsOptional()
+  @IsString()
+  twoFactorCode?: string;
 }
