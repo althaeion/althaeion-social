@@ -26,10 +26,11 @@ const MetricComponent = () => {
 
   const changeTimezone = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const value = event.target.value;
-    console.log(value);
     setTimezone(value);
     localStorage.setItem('timezone', value);
     dayjs.tz.setDefault(value);
+    // Toutes les dates affichees (calendrier, liste, apercus) sont recalculees dans le nouveau fuseau.
+    window.location.reload();
   };
   // ALTHAEION (18/12, Mixpost « Week starts on ») : le premier jour des vues semaine et mois.
   const [weekStart, setWeekStart] = useState(() => (typeof window !== 'undefined' && localStorage.getItem('weekStart') === '0' ? '0' : '1'));
@@ -57,23 +58,15 @@ const MetricComponent = () => {
         <option value="0">Sunday</option>
       </Select>
 
-      {/*<div className="mt-[4px]">Current Timezone</div>*/}
-      {/*<Select*/}
-      {/*  name="timezone"*/}
-      {/*  disableForm={true}*/}
-      {/*  label=""*/}
-      {/*  onChange={changeTimezone}*/}
-      {/*>*/}
-      {/*  {timezones.map((metric) => (*/}
-      {/*    <option*/}
-      {/*      key={metric.name}*/}
-      {/*      value={metric.tzCode}*/}
-      {/*      selected={metric.tzCode === timezone}*/}
-      {/*    >*/}
-      {/*      {metric.label}*/}
-      {/*    </option>*/}
-      {/*  ))}*/}
-      {/*</Select>*/}
+      {/* ALTHAEION (19/12, Mixpost « Timezone ») : le fuseau horaire des dates du calendrier et des publications. */}
+      <div className="mt-[4px]">Timezone</div>
+      <Select name="timezone" disableForm={true} label="" onChange={changeTimezone} value={timezone}>
+        {timezones.map((metric) => (
+          <option key={metric.tzCode} value={metric.tzCode}>
+            {metric.label}
+          </option>
+        ))}
+      </Select>
     </div>
   );
 };
