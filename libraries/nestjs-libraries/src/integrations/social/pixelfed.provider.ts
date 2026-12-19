@@ -138,12 +138,9 @@ export class PixelfedProvider extends MastodonProvider {
     return s;
   }
 
-  override async post(id: string, accessToken: string, postDetails: PostDetails[], integration: Integration): Promise<PostResponse[]> {
+  // integration optionnel : la 2.23.0 declare post(id, accessToken, postDetails) chez Mastodon ; le moteur passe bien l integration.
+  override async post(id: string, accessToken: string, postDetails: PostDetails[], integration?: Integration): Promise<PostResponse[]> {
     return this.dynamicPost(id, accessToken, this.exigeServeur(integration), postDetails);
-  }
-
-  override async postPending(id: string, accessToken: string, postDetails: PostDetails[], integration: Integration): Promise<PostResponse[]> {
-    return this.dynamicPostPending(id, accessToken, this.exigeServeur(integration), postDetails);
   }
 
   override async comment(
@@ -152,7 +149,7 @@ export class PixelfedProvider extends MastodonProvider {
     lastCommentId: string | undefined,
     accessToken: string,
     postDetails: PostDetails[],
-    integration: Integration
+    integration?: Integration
   ): Promise<PostResponse[]> {
     return this.dynamicComment(id, postId, lastCommentId, accessToken, this.exigeServeur(integration), postDetails);
   }
