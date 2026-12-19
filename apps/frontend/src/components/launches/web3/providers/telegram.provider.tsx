@@ -14,8 +14,18 @@ import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 export const TelegramProvider: FC<Web3ProviderInterface> = (props) => {
   const { onComplete, nonce } = props;
-  const { telegramBotName } = useVariables();
+  const { telegramBotName: nomConfig } = useVariables();
   const fetch = useFetch();
+  // ALTHAEION (19/12) : la cle du robot peut venir de la page Services (Mixpost) ; le nom vient alors du serveur.
+  const [nomServeur, setNomServeur] = useState('');
+  useEffect(() => {
+    if (nomConfig) return;
+    fetch('/system/services/telegram-bot')
+      .then((r) => r.json())
+      .then((j) => setNomServeur(String(j?.name || '')))
+      .catch(() => undefined);
+  }, [nomConfig]);
+  const telegramBotName = nomConfig || nomServeur;
   const word = useRef(makeId(4));
   const stop = useRef(false);
   const [step, setStep] = useState(false);

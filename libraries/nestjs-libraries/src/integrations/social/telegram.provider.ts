@@ -14,7 +14,17 @@ import TelegramBot from 'node-telegram-bot-api';
 import { Integration } from '@prisma/client';
 import striptags from 'striptags';
 
-const telegramBot = new TelegramBot(process.env.TELEGRAM_TOKEN!);
+// ALTHAEION (19/12) : le robot suit la cle du moment (page Services, Mixpost) au lieu d etre fige au chargement du module.
+let robotTelegram: TelegramBot | null = null;
+let cleRobotTelegram = '';
+const telegramBot = () => {
+  const cle = process.env.TELEGRAM_TOKEN || '';
+  if (!robotTelegram || cle !== cleRobotTelegram) {
+    robotTelegram = new TelegramBot(cle);
+    cleRobotTelegram = cle;
+  }
+  return robotTelegram;
+};
 // Added to support local storage posting
 const frontendURL = process.env.FRONTEND_URL || 'http://localhost:5000';
 const mediaStorage = process.env.STORAGE_PROVIDER || 'local';
@@ -57,7 +67,7 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
     codeVerifier: string;
     refresh?: string;
   }) {
-    const chat = await telegramBot.getChat(params.code);
+    const chat = await telegramBot().getChat(params.code);
 
     console.log(JSON.stringify(chat));
     if (!chat?.id) {
@@ -66,7 +76,7 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
 
     const photo = !chat?.photo?.big_file_id
       ? ''
-      : await telegramBot.getFileLink(chat.photo.big_file_id);
+      : await telegramBot().getFileLink(chat.photo.big_file_id);
 
     // Modified id to work with chat.username (public groups/channels) or chat.id (private groups/channels) when chat.username is not available
     return {
@@ -82,7 +92,7 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
 
   async getBotId(query: { id?: number; word: string }) {
     // Added allowed_updates Ensure only necessary updates are fetched
-    const res = await telegramBot.getUpdates({
+    const res = await telegramBot().getUpdates({
       ...(query.id ? { offset: query.id } : {}),
       allowed_updates: ['message', 'channel_post'],
     });
@@ -100,7 +110,7 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
     // prevents the code from running while chatId is still undefined to avoid the error 'ETELEGRAM: 400 Bad Request: chat_id is empty'. the code would still work eventually but console spam is not pretty
     if (chatId) {
       //get the numberic ID of the bot
-      const botId = (await telegramBot.getMe()).id;
+      const botId = (await telegramBot().getMe()).id;
       // check if the bot is an admin in the chat
       const isAdmin = await this.botIsAdmin(chatId, botId);
       // get the messageId of the message that triggered the connection
@@ -109,21 +119,21 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
 
       if (!isAdmin) {
         // alternatively you can replace this with a console.log if you do not want to inform the user of the bot's admin status
-        telegramBot.sendMessage(
+        telegramBot().sendMessage(
           chatId,
           "Connection Successful. I don't have admin privileges to delete these messages, please go ahead and remove them yourself."
         );
       } else {
         // Delete the message that triggered the connection
-        await telegramBot.deleteMessage(chatId, connectMessageId);
+        await telegramBot().deleteMessage(chatId, connectMessageId);
         // Send success message to the chat
-        const successMessage = await telegramBot.sendMessage(
+        const successMessage = await telegramBot().sendMessage(
           chatId,
           'Connection Successful. Message will be deleted in 10 seconds.'
         );
         // Delete the success message after 10 seconds
         setTimeout(async () => {
-          await telegramBot.deleteMessage(chatId, successMessage.message_id);
+          await telegramBot().deleteMessage(chatId, successMessage.message_id);
           console.log('Success message deleted.');
         }, 10000);
       }
@@ -186,7 +196,7 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
 
     // if there's no media, bot sends a text message only
     if (processedMedia.length === 0) {
-      const response = await telegramBot.sendMessage(accessToken, text, {
+      const response = await telegramBot().sendMessage(accessToken, text, {
         parse_mode: 'HTML',
         ...(replyToMessageId ? { reply_to_message_id: replyToMessageId } : {}),
       });
@@ -202,20 +212,20 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
       };
       const response =
         media.type === 'video'
-          ? await telegramBot.sendVideo(
+          ? await telegramBot().sendVideo(
               accessToken,
               media.media,
               options,
               media.fileOptions
             )
           : media.type === 'photo'
-          ? await telegramBot.sendPhoto(
+          ? await telegramBot().sendPhoto(
               accessToken,
               media.media,
               options,
               media.fileOptions
             )
-          : await telegramBot.sendDocument(
+          : await telegramBot().sendDocument(
               accessToken,
               media.media,
               options,
@@ -234,7 +244,7 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
           parse_mode: 'HTML',
         }));
 
-        const response = await telegramBot.sendMediaGroup(
+        const response = await telegramBot().sendMediaGroup(
           accessToken,
           mediaGroup as any[],
           {
@@ -318,7 +328,7 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
 
   async botIsAdmin(chatId: number, botId: number): Promise<boolean> {
     try {
-      const chatMember = await telegramBot.getChatMember(chatId, botId);
+      const chatMember = await telegramBot().getChatMember(chatId, botId);
 
       if (
         chatMember.status === 'administrator' ||
@@ -352,7 +362,7 @@ export class TelegramProvider extends SocialAbstract implements SocialProvider {
 
     try {
       const response = await fetch(
-        `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/getChatMemberCount?chat_id=${chatId}`
+        `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN || process.env.TELEGRAM_TOKEN}/getChatMemberCount?chat_id=${chatId}`
       );
 
       if (!response.ok) {

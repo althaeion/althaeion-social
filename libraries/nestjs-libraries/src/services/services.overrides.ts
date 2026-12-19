@@ -7,10 +7,10 @@
 import { PrismaClient } from '@prisma/client';
 import { AuthService } from '@gitroom/helpers/auth/auth.service';
 
-export type ChampService = { env: string; label: string; secret: boolean };
+export type ChampService = { env: string; label: string; secret: boolean; optional?: boolean };
 export type Service = { id: string; name: string; docs: string; fields: ChampService[] };
 
-const c = (env: string, label: string, secret = true): ChampService => ({ env, label, secret });
+const c = (env: string, label: string, secret = true, optional = false): ChampService => ({ env, label, secret, optional });
 
 // Le catalogue : uniquement des variables que les fournisseurs de Postiz LISENT vraiment (process.env.*).
 export const SERVICES: Service[] = [
@@ -27,6 +27,7 @@ export const SERVICES: Service[] = [
   { id: 'mastodon', name: 'Mastodon (default server)', docs: 'https://docs.joinmastodon.org/client/token/', fields: [c('MASTODON_URL', 'Server address', false), c('MASTODON_CLIENT_ID', 'Client key', false), c('MASTODON_CLIENT_SECRET', 'Client secret')] },
   { id: 'discord', name: 'Discord', docs: 'https://discord.com/developers/applications', fields: [c('DISCORD_CLIENT_ID', 'Client ID', false), c('DISCORD_CLIENT_SECRET', 'Client secret'), c('DISCORD_BOT_TOKEN_ID', 'Bot token')] },
   { id: 'slack', name: 'Slack', docs: 'https://api.slack.com/apps', fields: [c('SLACK_ID', 'Client ID', false), c('SLACK_SECRET', 'Client secret')] },
+  { id: 'telegram', name: 'Telegram', docs: 'https://core.telegram.org/bots#how-do-i-create-a-bot', fields: [c('TELEGRAM_TOKEN', 'Bot token'), c('TELEGRAM_BOT_NAME', 'Bot username (optional, read from the token)', false, true)] },
   { id: 'twitch', name: 'Twitch', docs: 'https://dev.twitch.tv/console/apps', fields: [c('TWITCH_CLIENT_ID', 'Client ID', false), c('TWITCH_CLIENT_SECRET', 'Client secret')] },
   { id: 'kick', name: 'Kick', docs: 'https://kick.com/settings/developer', fields: [c('KICK_CLIENT_ID', 'Client ID', false), c('KICK_SECRET', 'Client secret')] },
   { id: 'tumblr', name: 'Tumblr', docs: 'https://www.tumblr.com/oauth/apps', fields: [c('TUMBLR_CLIENT_ID', 'Consumer key', false), c('TUMBLR_CLIENT_SECRET', 'Consumer secret')] },

@@ -23,7 +23,8 @@ Next.js), so they behave as native Postiz features:
 - parts were ported from **Mixpost** by Inovector (https://github.com/inovector/mixpost, AGPL-3.0-or-later), rewritten
   in TypeScript/React: the Pixelfed channel and its preview, the System status and Logs pages, the list view
   (Failed tab, counts, search, tag and account filters, bulk delete), week start and timezone settings,
-  Mastodon on any server, the Services page (network app keys entered in the app, stored encrypted) and
+  Mastodon on any server, the Services page (network app keys entered in the app, stored encrypted; the
+  Telegram bot now follows the current key and its username comes from the server) and
   two-factor authentication (authenticator app codes and one-time recovery codes).
 
 The database models for these features are added to `schema.prisma`; Postiz applies them with

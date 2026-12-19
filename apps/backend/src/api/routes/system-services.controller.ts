@@ -44,10 +44,12 @@ export class SystemServicesController {
           label: f.label,
           secret: f.secret,
           source: saisie ? 'app' : origine ? 'config' : 'none',
+          optional: !!f.optional,
           value: visible,
         };
       });
-      const sources = fields.map((f) => f.source);
+      // Un champ facultatif (le nom du robot Telegram, lu depuis sa cle) ne compte pas pour « pret ».
+      const sources = fields.filter((f) => !f.optional).map((f) => f.source);
       return {
         id: s.id,
         name: s.name,
@@ -56,6 +58,27 @@ export class SystemServicesController {
         fields,
       };
     });
+  }
+
+  // Le nom du robot Telegram pour la fenetre de connexion (« Please add @robot ») : la page Services peut changer la cle
+  // a tout moment, l interface ne peut donc plus le lire une fois pour toutes. Ouvert a tout utilisateur connecte (non secret).
+  private nomRobot: { cle: string; nom: string } = { cle: '', nom: '' };
+
+  @Get('/telegram-bot')
+  async telegramBot() {
+    if (process.env.TELEGRAM_BOT_NAME) return { name: process.env.TELEGRAM_BOT_NAME.replace(/^@/, '') };
+    const cle = process.env.TELEGRAM_TOKEN || '';
+    if (!cle) return { name: '' };
+    if (this.nomRobot.cle !== cle) {
+      try {
+        const r = await fetch(`https://api.telegram.org/bot${cle}/getMe`, { signal: AbortSignal.timeout(10_000) });
+        const j: any = await r.json();
+        this.nomRobot = { cle, nom: j?.ok ? String(j.result?.username || '') : '' };
+      } catch {
+        return { name: '' };
+      }
+    }
+    return { name: this.nomRobot.nom };
   }
 
   @Get('/')
