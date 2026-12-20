@@ -131,9 +131,21 @@ export const SettingsPopup: FC<{
         <div className="mx-auto w-full max-w-[1200px]">
         <PageHeader
           title={list.find((x) => x.tab === tab)?.label || 'Settings'}
-          description="Preferences of this workspace: how dates and weeks are shown, notifications, webhooks, reusable sets and signatures, connected apps and network keys."
+          description={
+            {
+              global_settings: 'How dates and weeks are shown, your time zone, and the emails you receive.',
+              webhooks: 'Send a message to another service each time a post is published or fails.',
+              autopost: 'Publish new items of a feed (RSS) on your channels without writing them.',
+              sets: 'Saved groups of channels and settings, to start a post in one click.',
+              signatures: 'A closing line added to your posts, per channel or everywhere.',
+              approved_apps: 'Apps you allowed to use this workspace. Remove one to cut its access.',
+              services: 'The keys of each network, so channels can connect. Only for the admin.',
+              security: 'Two-step sign-in for your account.',
+            }[tab] || 'Preferences of this workspace.'
+          }
           actions={showLogout ? <LogoutComponent /> : undefined}
         />
+        <div data-oz-reglages="">
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(submit)}>
             {!!getRef && (
@@ -141,7 +153,7 @@ export const SettingsPopup: FC<{
             )}
             <div
               className={clsx(
-                'w-full mx-auto gap-[24px] flex flex-col relative oz-card rounded-[18px] p-[24px]',
+                'w-full mx-auto gap-[14px] flex flex-col relative',
                 !getRef && 'rounded-[4px]'
               )}
             >
@@ -209,6 +221,7 @@ export const SettingsPopup: FC<{
             </div>
           </form>
         </FormProvider>
+        </div>
         </div>
       </div>
     </>

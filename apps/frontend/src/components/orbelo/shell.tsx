@@ -130,7 +130,7 @@ export const OzShell: FC<{ children: ReactNode }> = ({ children }) => {
     <div className="flex min-h-screen gap-[14px] p-[14px] oz-bg" data-testid="oz-shell">
       {/* colonne */}
       <aside
-        className={clsx('shrink-0 oz-side rounded-[18px] oz-shadow flex flex-col sticky top-[14px] h-[calc(100vh-28px)] transition-[width] duration-200', replie ? 'w-[64px]' : 'w-[248px]')}
+        className={clsx('shrink-0 oz-side rounded-[22px] oz-shadow flex flex-col sticky top-[14px] h-[calc(100vh-28px)] transition-[width] duration-300', replie ? 'w-[64px]' : 'w-[248px]')}
         aria-label="Navigation"
         data-testid="oz-sidebar"
       >
@@ -181,7 +181,7 @@ export const OzShell: FC<{ children: ReactNode }> = ({ children }) => {
                   aria-current={actif ? 'page' : undefined}
                   title={s.label}
                   className={clsx(
-                    'flex items-center gap-[10px] h-[36px] rounded-[10px] transition-colors',
+                    'flex items-center gap-[10px] h-[36px] rounded-[12px] transition-[background-color,box-shadow] duration-200',
                     replie ? 'justify-center px-0' : 'px-[8px]',
                     actif ? 'oz-card oz-shadow' : 'oz-hover'
                   )}
@@ -253,7 +253,8 @@ export const OzShell: FC<{ children: ReactNode }> = ({ children }) => {
 
       {/* contenu */}
       <main className="flex-1 min-w-0 flex flex-col relative" data-testid="oz-main">
-        <div className="flex-1 min-w-0 flex flex-col pb-[76px]">{children}</div>
+        {/* chaque page arrive en fondu leger (court, une fois par navigation, jamais sur les gestes repetes) */}
+        <div key={(section?.path || '') + (sous?.cle || '')} className="flex-1 min-w-0 flex flex-col pb-[76px] oz-entre">{children}</div>
 
         {/* pastille flottante */}
         <div className="fixed bottom-[18px] z-[35] -translate-x-1/2 oz-card oz-shadow rounded-full h-[40px] ps-[6px] pe-[6px] flex items-center gap-[8px]" style={{ left: `calc(50% + ${replie ? 39 : 131}px)` }} data-testid="oz-crumb">

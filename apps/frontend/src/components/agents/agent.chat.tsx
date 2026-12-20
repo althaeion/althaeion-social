@@ -91,7 +91,6 @@ const Accueil: FC = () => {
   if (messages.length) return null;
   return (
     <div className="absolute inset-x-0 top-0 bottom-[150px] z-[2] flex flex-col items-center justify-center px-[24px] pointer-events-none" data-testid="agent-accueil">
-      <div className="w-[52px] h-[52px] rounded-full oz-inv flex items-center justify-center mb-[16px]">{I.agent(24)}</div>
       <h1 className="text-[26px] font-[600] oz-ink tracking-[-0.01em] text-center">What should we post?</h1>
       <p className="text-[14.5px] oz-muted mt-[6px] text-center max-w-[520px]">
         {properties.length

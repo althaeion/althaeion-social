@@ -557,8 +557,9 @@ export const ListView = () => {
 
   if (listPosts.length === 0) {
     return (
-      <div className="flex flex-col flex-1 items-center justify-center">
-        <div className="text-textColor text-[16px]">{emptyMessage}</div>
+      <div className="flex flex-col flex-1 items-center justify-center gap-[8px] py-[70px] text-center">
+        <div className="text-[15px] font-[500] oz-ink">{emptyMessage}</div>
+        <div className="text-[12.5px] oz-muted max-w-[360px] leading-[1.55]">Posts appear here as soon as you write one, with their channel, date and state.</div>
       </div>
     );
   }
@@ -956,7 +957,7 @@ export const CalendarColumn: FC<{
       <div
         className={clsx(
           'relative flex flex-col flex-1 text-white rounded-[8px] min-h-[70px]',
-          canDrop && 'border border-[#612BD3]'
+          canDrop && 'border border-[#1d1c1a]'
         )}
       >
         <div

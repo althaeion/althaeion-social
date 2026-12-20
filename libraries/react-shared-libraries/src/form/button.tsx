@@ -47,9 +47,8 @@ export const Button: FC<
       ref={ref}
       className={clsx(
         (props.disabled || loading) && 'opacity-50 pointer-events-none',
-        `${
-          secondary ? 'bg-third' : 'bg-forth text-white'
-        } px-[24px] h-[40px] cursor-pointer items-center justify-center flex relative`,
+        // ALTHAEION (20/12) : boutons en pilule (principal a l encre, secondaire clair), comme le reste de l interface
+        `${secondary ? 'oz-btn2' : 'oz-btn'} !h-[40px] !px-[20px] cursor-pointer items-center justify-center flex relative`,
         props?.className
       )}
     >
@@ -57,7 +56,7 @@ export const Button: FC<
         <div className="absolute inset-0 flex items-center justify-center">
           <ReactLoading
             type="spin"
-            color="#fff"
+            color="currentColor"
             width={height! / 2}
             height={height! / 2}
           />

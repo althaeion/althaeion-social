@@ -493,7 +493,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
               </button>
             ))}
           </div>
-          <div className="flex-1 min-h-0 overflow-auto rounded-[12px] border oz-line">
+          <div className="flex-1 min-h-0 overflow-auto rounded-[16px] oz-soft">
             <ListView />
           </div>
         </div>

@@ -33,16 +33,17 @@ export const Toaster = () => {
   return (
     <div
       className={clsx(
-        'animate-fadeDown rounded-[8px] gap-[18px] flex items-center overflow-hidden bg-customColor8 p-[16px] min-w-[319px] fixed start-[50%] text-white z-[900] top-[32px] -translate-x-[50%] h-[56px]',
-        toasterType === 'success' ? 'shadow-greenToast' : 'shadow-yellowToast'
+        // ALTHAEION (20/12) : une pilule sobre en bas de l ecran, a l encre, sans lueur
+        'oz-toast fixed start-[50%] bottom-[76px] -translate-x-[50%] z-[900] flex items-center gap-[10px] h-[40px] ps-[12px] pe-[16px] rounded-full text-[13px] max-w-[90vw]',
+        toasterType === 'success' ? 'oz-toast-ok' : 'oz-toast-alerte'
       )}
     >
       <div>
         {toasterType === 'success' ? (
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
+            width="16"
+            height="16"
             viewBox="0 0 24 24"
             fill="none"
           >
@@ -66,14 +67,14 @@ export const Toaster = () => {
           </svg>
         )}
       </div>
-      <div className="flex-1 text-textColor">{toasterText}</div>
+      <div className="flex-1 truncate">{toasterText}</div>
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width="60"
         height="56"
         viewBox="0 0 60 56"
         fill="none"
-        className="absolute top-0 start-0"
+        className="hidden"
       >
         <g filter="url(#filter0_f_376_2968)">
           <ellipse
