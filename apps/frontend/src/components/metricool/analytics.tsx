@@ -110,7 +110,7 @@ export const MetricoolAnalytics: FC = () => {
   }
 
   return (
-    <div className="flex-1 flex min-w-0" data-testid="analytics-page">
+    <div className="flex-1 flex min-w-0" data-testid="analytics-page" data-oa-skip="">
       <aside className="w-[240px] shrink-0 px-[18px] py-[22px] flex flex-col gap-[6px] border-e border-[#efedf0]" aria-label="Accounts">
         <button
           type="button"

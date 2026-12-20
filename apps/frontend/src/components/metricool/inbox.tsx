@@ -81,7 +81,7 @@ export const MetricoolInbox: FC = () => {
   const aucunCompte = !isLoading && !(data?.read || []).length;
 
   return (
-    <div className="flex-1 flex min-w-0 gap-[14px] p-[14px] bg-[#f6f5f7]" data-testid="inbox-page">
+    <div className="flex-1 flex min-w-0 gap-[14px] p-[14px] bg-[#f6f5f7]" data-testid="inbox-page" data-oa-skip="">
       {/* 1. liste */}
       <div className="w-[330px] shrink-0 bg-white rounded-[14px] border border-[#ebe8ec] flex flex-col min-h-0">
         <div className="px-[16px] pt-[14px] flex items-center justify-center gap-[10px]">
@@ -98,7 +98,7 @@ export const MetricoolInbox: FC = () => {
               </button>
             ))
           ) : (
-            <span className="text-[12.5px] text-[#8a868c]">No inbox channel connected</span>
+            <span className="text-[12.5px] text-[#6b6670]">No inbox channel connected</span>
           )}
         </div>
         <div className="px-[14px] pt-[12px] flex gap-[8px]">
@@ -164,10 +164,10 @@ export const MetricoolInbox: FC = () => {
               <span className="flex-1 min-w-0">
                 <span className="flex items-center gap-[6px]">
                   <span className={clsx('truncate text-[13.5px] text-[#1d1d1f]', c.unread ? 'font-[700]' : 'font-[600]')}>{c.author.name}</span>
-                  <span className="ms-auto text-[11px] text-[#8a868c] shrink-0">{quand(c.lastDate)}</span>
+                  <span className="ms-auto text-[11px] text-[#6b6670] shrink-0">{quand(c.lastDate)}</span>
                 </span>
                 <span className="flex items-center gap-[5px] text-[12px] text-[#4b464e] mt-[2px]">
-                  <span className="shrink-0 text-[#8a868c]">{I.comment(13)}</span>
+                  <span className="shrink-0 text-[#6b6670]">{I.comment(13)}</span>
                   <span className="truncate">{c.lastText || '(no text)'}</span>
                   {c.unread && <span className="w-[8px] h-[8px] rounded-full bg-[#f27ccf] shrink-0" />}
                 </span>
@@ -309,7 +309,7 @@ const Fil: FC<{ conv: Conv; onSent: () => void; onResolve: (v: boolean) => void;
             >
               {m.text || '(no text)'}
             </div>
-            <div className="text-[11px] text-[#8a868c] mt-[4px] flex items-center gap-[8px]">
+            <div className="text-[11px] text-[#6b6670] mt-[4px] flex items-center gap-[8px]">
               {heureLongue(m.date)}
               {m.url && (
                 <a href={m.url} target="_blank" rel="noreferrer" className="underline hover:text-[#2b1b26]">
@@ -328,7 +328,7 @@ const Fil: FC<{ conv: Conv; onSent: () => void; onResolve: (v: boolean) => void;
             <div className="absolute bottom-[calc(100%-6px)] start-[60px] z-[31] w-[300px] bg-white rounded-[16px] shadow-[0_16px_40px_rgba(43,27,38,0.2)] border border-[#eee] overflow-hidden">
               <div className="flex items-center gap-[8px] p-[12px] border-b border-[#efedf0]">
                 <label className="flex-1 h-[30px] rounded-[6px] border border-[#cfcbd0] flex items-center gap-[6px] px-[8px]">
-                  <span className="text-[#8a868c]">{I.search(13)}</span>
+                  <span className="text-[#6b6670]">{I.search(13)}</span>
                   <input value={filtreRapide} onChange={(e) => setFiltreRapide(e.target.value)} placeholder="Search" className="flex-1 min-w-0 outline-none text-[12.5px]" />
                 </label>
                 <button
@@ -365,7 +365,7 @@ const Fil: FC<{ conv: Conv; onSent: () => void; onResolve: (v: boolean) => void;
                           await fetch(`/inbox/saved/${r.id}`, { method: 'DELETE' });
                           mutate();
                         }}
-                        className="opacity-0 group-hover:opacity-100 p-[10px] text-[#8a868c] hover:text-[#c62828]"
+                        className="opacity-0 group-hover:opacity-100 p-[10px] text-[#6b6670] hover:text-[#c62828]"
                       >
                         {I.close(13)}
                       </button>
@@ -385,7 +385,7 @@ const Fil: FC<{ conv: Conv; onSent: () => void; onResolve: (v: boolean) => void;
             rows={3}
             maxLength={limite}
             placeholder={`Reply to ${conv.author.name}…`}
-            className="w-full resize-none bg-transparent outline-none px-[14px] pt-[12px] text-[13.5px] text-[#1d1d1f] placeholder:text-[#8a868c]"
+            className="w-full resize-none bg-transparent outline-none px-[14px] pt-[12px] text-[13.5px] text-[#1d1d1f] placeholder:text-[#6b6670]"
           />
           <div className="flex items-center gap-[10px] px-[12px] pb-[10px] text-[#3a363c]">
             <button type="button" title="Quick replies" aria-label="Quick replies" onClick={() => setRapides(!rapides)} className="hover:text-[#2b1b26]">
@@ -395,7 +395,7 @@ const Fil: FC<{ conv: Conv; onSent: () => void; onResolve: (v: boolean) => void;
               {I.smile(17)}
             </button>
             <div className="flex-1" />
-            <span className="text-[11px] text-[#8a868c] tabular-nums">
+            <span className="text-[11px] text-[#6b6670] tabular-nums">
               {texte.length}/{limite}
             </span>
             <button
@@ -449,7 +449,7 @@ const Fiche: FC<{ conv: Conv; onClose: () => void }> = ({ conv, onClose }) => {
         </div>
       </div>
       <div className="flex-1 min-h-0 overflow-y-auto px-[14px] py-[14px] flex flex-col gap-[10px]">
-        {!(notes || []).length && <div className="text-[12.5px] text-[#8a868c] text-center pt-[10px]">No note about this person yet.</div>}
+        {!(notes || []).length && <div className="text-[12.5px] text-[#6b6670] text-center pt-[10px]">No note about this person yet.</div>}
         {(notes || []).map((n: any) => (
           <div key={n.id} className="group self-end max-w-[92%] flex items-start gap-[6px]">
             <div className="rounded-[10px] bg-[#e9f0e8] text-[#1d1d1f] text-[12.5px] px-[12px] py-[8px] leading-[1.45] whitespace-pre-wrap">{n.text}</div>
@@ -460,7 +460,7 @@ const Fiche: FC<{ conv: Conv; onClose: () => void }> = ({ conv, onClose }) => {
                 await fetch(`/inbox/notes/${encodeURIComponent(conv.key)}/${n.id}`, { method: 'DELETE' });
                 mutate();
               }}
-              className="opacity-0 group-hover:opacity-100 text-[#8a868c] hover:text-[#c62828] pt-[6px]"
+              className="opacity-0 group-hover:opacity-100 text-[#6b6670] hover:text-[#c62828] pt-[6px]"
             >
               {I.close(12)}
             </button>
@@ -474,12 +474,12 @@ const Fiche: FC<{ conv: Conv; onClose: () => void }> = ({ conv, onClose }) => {
             onChange={(e) => setNote(e.target.value)}
             rows={3}
             placeholder="Add a note"
-            className="w-full resize-none bg-transparent outline-none px-[12px] pt-[10px] text-[12.5px] placeholder:text-[#a5a1a7]"
+            className="w-full resize-none bg-transparent outline-none px-[12px] pt-[10px] text-[12.5px] placeholder:text-[#77727a]"
           />
           <div className="flex items-center px-[10px] pb-[8px]">
-            <span className="text-[#8a868c]">{I.smile(15)}</span>
+            <span className="text-[#6b6670]">{I.smile(15)}</span>
             <div className="flex-1" />
-            <button type="button" onClick={ajouter} disabled={!note.trim()} className="h-[26px] px-[10px] rounded-[6px] bg-[#2b1b26] text-white text-[12px] disabled:bg-[#e6e3e7] disabled:text-[#8a868c]">
+            <button type="button" onClick={ajouter} disabled={!note.trim()} className="h-[26px] px-[10px] rounded-[6px] bg-[#2b1b26] text-white text-[12px] disabled:bg-[#e6e3e7] disabled:text-[#6b6670]">
               Save
             </button>
           </div>

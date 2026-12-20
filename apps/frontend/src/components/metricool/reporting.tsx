@@ -150,7 +150,7 @@ export const MetricoolReporting: FC = () => {
   const nomCompte = compte === 'all' ? 'All channels' : comptes.find((c) => c.id === compte)?.name || '';
 
   return (
-    <div className="flex-1 min-w-0 overflow-y-auto px-[28px] py-[22px] flex flex-col gap-[16px] bg-[#f6f5f7]" data-testid="reporting-page">
+    <div className="flex-1 min-w-0 overflow-y-auto px-[28px] py-[22px] flex flex-col gap-[16px] bg-[#f6f5f7]" data-testid="reporting-page" data-oa-skip="">
       <Card className="px-[22px] py-[18px] flex flex-col gap-[16px]">
         <div className="flex items-center gap-[12px] flex-wrap">
           <h1 className="text-[17px] font-[600] text-[#1d1d1f]">Performance report · {nomCompte}</h1>

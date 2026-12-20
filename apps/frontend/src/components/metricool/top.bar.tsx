@@ -51,7 +51,7 @@ export const MetricoolTopBar: FC = () => {
   const initiale = String(user?.name || user?.email || 'A').trim().charAt(0).toUpperCase();
 
   return (
-    <header className="shrink-0 rounded-t-[18px] overflow-hidden" data-testid="metricool-top-bar">
+    <header className="shrink-0 rounded-t-[18px] overflow-hidden" data-testid="metricool-top-bar" data-oa-skip="">
       <div className="bg-[#2b1b26] h-[64px] flex items-center px-[20px] gap-[6px]">
         <Link href="/home" className="text-white font-[700] text-[16px] tracking-[-0.01em] me-[18px] whitespace-nowrap">
           Social Media

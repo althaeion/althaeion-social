@@ -259,7 +259,7 @@ export const UnderlineTabs: FC<{
       >
         {t.label}
         {typeof t.count === 'number' && (
-          <span className="ms-[6px] text-[12px] text-[#8a868c] font-[500]">{t.count}</span>
+          <span className="ms-[6px] text-[12px] text-[#6b6670] font-[500]">{t.count}</span>
         )}
         {value === t.key && <span className="absolute start-0 end-0 -bottom-[1px] h-[2px] bg-[#1d1d1f]" />}
       </button>
@@ -319,12 +319,12 @@ export const SearchInput: FC<{
   className?: string;
 }> = ({ value, onChange, placeholder = 'Search', className }) => (
   <label className={clsx('h-[38px] rounded-[8px] border border-[#dcd9dd] bg-white flex items-center gap-[8px] px-[10px] focus-within:border-[#2b1b26]', className)}>
-    <span className="text-[#8a868c]">{I.search(16)}</span>
+    <span className="text-[#6b6670]">{I.search(16)}</span>
     <input
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-[#1d1d1f] placeholder:text-[#a5a1a7]"
+      className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-[#1d1d1f] placeholder:text-[#77727a]"
     />
   </label>
 );
@@ -513,7 +513,7 @@ export const LineChart: FC<{
   const pas = Math.max(1, Math.ceil(dates.length / 7));
 
   if (!dates.length) {
-    return <div className="h-[200px] flex items-center justify-center text-[14px] text-[#8a868c]">No data for this period yet</div>;
+    return <div className="h-[200px] flex items-center justify-center text-[14px] text-[#6b6670]">No data for this period yet</div>;
   }
 
   return (

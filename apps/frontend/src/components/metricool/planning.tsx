@@ -41,10 +41,12 @@ const PASSE = '#f3f2f4';
 const MEILLEUR = '#f2fad8';
 
 const texte = (html: string) => {
+  // un paragraphe = une ligne (le titre est la premiere, l extrait la suite)
+  const avecLignes = String(html || '').replace(/<\/p>\s*<p[^>]*>/gi, '</p>\n<p>').replace(/<br\s*\/?>/gi, '\n');
   try {
-    return stripHtmlValidation('none', html || '', false, true, false) || '';
+    return stripHtmlValidation('none', avecLignes, false, true, false) || '';
   } catch {
-    return String(html || '').replace(/<[^>]+>/g, ' ');
+    return avecLignes.replace(/<[^>]+>/g, ' ');
   }
 };
 const titreEtExtrait = (html: string) => {
@@ -219,7 +221,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
   );
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 px-[44px] pt-[34px] pb-[20px] gap-[18px] relative" data-testid="planning-page">
+    <div className="flex-1 flex flex-col min-w-0 px-[44px] pt-[34px] pb-[20px] gap-[18px] relative" data-testid="planning-page" data-oa-skip="">
       <UnderlineTabs
         tabs={[
           { key: 'calendar', label: 'Calendar' },
@@ -261,7 +263,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
             >
               {() => (
                 <>
-                  <div className="px-[14px] py-[6px] text-[11px] uppercase tracking-[0.06em] text-[#8a868c]">Channels</div>
+                  <div className="px-[14px] py-[6px] text-[11px] uppercase tracking-[0.06em] text-[#6b6670]">Channels</div>
                   {integrations.length === 0 && <div className="px-[14px] py-[6px] text-[13px] text-[#6b6670]">No channel connected</div>}
                   {integrations.map((i: any) => {
                     const on = calendar.listIntegrations.includes(i.id);
@@ -280,7 +282,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
                   })}
                   {!!tags?.length && (
                     <>
-                      <div className="px-[14px] pt-[10px] pb-[6px] text-[11px] uppercase tracking-[0.06em] text-[#8a868c] border-t border-[#eee] mt-[6px]">Tags</div>
+                      <div className="px-[14px] pt-[10px] pb-[6px] text-[11px] uppercase tracking-[0.06em] text-[#6b6670] border-t border-[#eee] mt-[6px]">Tags</div>
                       {tags.map((t: any) => {
                         const on = calendar.listTags.includes(t.name);
                         return (
@@ -324,7 +326,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
                 <>
                   {onglet === 'calendar' && (
                     <>
-                      <div className="px-[14px] py-[6px] text-[11px] uppercase tracking-[0.06em] text-[#8a868c]">View</div>
+                      <div className="px-[14px] py-[6px] text-[11px] uppercase tracking-[0.06em] text-[#6b6670]">View</div>
                       {(['day', 'week', 'month'] as const).map((v) => (
                         <MenuRow
                           key={v}
@@ -593,7 +595,7 @@ const GrilleJours: FC<{
                     />
                   ))}
                   {!passe && !liste.length && (
-                    <span className="m-auto opacity-0 group-hover/case:opacity-100 text-[#8a7a85] transition-opacity">{I.plus(16)}</span>
+                    <span className="m-auto opacity-0 group-hover/case:opacity-100 text-[#6b5a66] transition-opacity">{I.plus(16)}</span>
                   )}
                 </div>
               );

@@ -78,7 +78,7 @@ export const AdsComponent = () => {
   };
 
   return (
-    <div className="flex-1 min-w-0 overflow-y-auto px-[36px] py-[28px] flex flex-col gap-[18px] bg-[#f6f5f7]" data-testid="ads-page">
+    <div className="flex-1 min-w-0 overflow-y-auto px-[36px] py-[28px] flex flex-col gap-[18px] bg-[#f6f5f7]" data-testid="ads-page" data-oa-skip="">
       <div className="flex items-center gap-[14px]">
         <div className="flex-1">
           <h1 className="text-[20px] font-[600] text-[#1d1d1f]">Campaigns</h1>
@@ -176,7 +176,7 @@ export const AdsComponent = () => {
                                   <h4 className="text-[14.5px] font-[700] text-[#1d1d1f]">{v.headline}</h4>
                                   <p className="text-[13.5px] text-[#3a363c] whitespace-pre-wrap leading-[1.55]">{v.primary}</p>
                                   {v.cta ? <p className="text-[12.5px] font-[600] text-[#2b1b26]">{v.cta}</p> : null}
-                                  {list(v.hashtags).length ? <p className="text-[12px] text-[#8a868c]">{list(v.hashtags).map((h) => `#${h}`).join(' ')}</p> : null}
+                                  {list(v.hashtags).length ? <p className="text-[12px] text-[#6b6670]">{list(v.hashtags).map((h) => `#${h}`).join(' ')}</p> : null}
                                 </article>
                               ))}
                             </div>
@@ -310,11 +310,11 @@ const CreerCampagne: FC<{
                 <button
                   type="button"
                   onClick={() => (i < etape || !manque(etape) ? setEtape(i) : toaster.show(manque(etape), 'warning'))}
-                  className={clsx(i === etape ? 'text-[#1d1d1f] font-[600]' : i < etape ? 'text-[#5f5b62]' : 'text-[#b4b0b6]')}
+                  className={clsx(i === etape ? 'text-[#1d1d1f] font-[600]' : i < etape ? 'text-[#5f5b62]' : 'text-[#77727a]')}
                 >
                   {e}
                 </button>
-                {i < ETAPES.length - 1 && <span className="text-[#b4b0b6]">&gt;</span>}
+                {i < ETAPES.length - 1 && <span className="text-[#77727a]">&gt;</span>}
               </li>
             ))}
           </ol>
