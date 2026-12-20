@@ -13,7 +13,7 @@ export const SystemComponent: FC = () => {
     <MixpostPage
       description="The health of every part of Social Media and its logs, for the workspace admin."
       actions={
-        <div role="tablist" className="flex gap-[4px] p-[3px] rounded-[8px] border border-black/10 bg-black/[0.02]">
+        <div role="tablist" className="flex gap-[4px] p-[3px] rounded-[8px] border oz-line oz-soft">
           {(['status', 'logs'] as const).map((p) => (
             <Btn key={p} small role="tab" aria-selected={page === p} variant={page === p ? 'secondary' : 'quiet'} onClick={() => setPage(p)}>
               {p === 'status' ? 'Status' : 'Logs'}

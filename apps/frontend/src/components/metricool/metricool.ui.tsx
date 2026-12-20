@@ -80,7 +80,7 @@ export const Avatar: FC<{ src?: string; name?: string; identifier?: string; size
         <img
           src={src}
           alt=""
-          className="w-full h-full rounded-full object-cover bg-[#eee]"
+          className="w-full h-full rounded-full object-cover oz-soft2"
           onError={() => setRate(true)}
         />
       ) : (
@@ -92,7 +92,7 @@ export const Avatar: FC<{ src?: string; name?: string; identifier?: string; size
         </div>
       )}
       {identifier && (
-        <span className="absolute -bottom-[2px] -end-[2px] bg-white rounded-full p-[1px]">
+        <span className="absolute -bottom-[2px] -end-[2px] oz-card rounded-full p-[1px]">
           <NetworkIcon identifier={identifier} size={Math.max(12, size * 0.38)} className="rounded-full" />
         </span>
       )}
@@ -244,7 +244,7 @@ export const UnderlineTabs: FC<{
   onChange: (k: string) => void;
   className?: string;
 }> = ({ tabs, value, onChange, className }) => (
-  <div className={clsx('flex items-end gap-[4px] border-b border-[#d9d6da]', className)} role="tablist">
+  <div className={clsx('flex items-end gap-[4px] border-b oz-line', className)} role="tablist">
     {tabs.map((t) => (
       <button
         key={t.key}
@@ -254,12 +254,12 @@ export const UnderlineTabs: FC<{
         onClick={() => onChange(t.key)}
         className={clsx(
           'relative px-[16px] pb-[8px] pt-[4px] text-[15px] transition-colors',
-          value === t.key ? 'text-[#1d1d1f] font-[600]' : 'text-[#5f5b62] hover:text-[#1d1d1f]'
+          value === t.key ? 'oz-ink font-[600]' : 'oz-muted hover:oz-ink'
         )}
       >
         {t.label}
         {typeof t.count === 'number' && (
-          <span className="ms-[6px] text-[12px] text-[#6b6670] font-[500]">{t.count}</span>
+          <span className="ms-[6px] text-[12px] oz-muted font-[500]">{t.count}</span>
         )}
         {value === t.key && <span className="absolute start-0 end-0 -bottom-[1px] h-[2px] bg-[#1d1d1f]" />}
       </button>
@@ -283,8 +283,8 @@ export const ToolButton: FC<{
     disabled={disabled}
     onClick={onClick}
     className={clsx(
-      'h-[38px] min-w-[38px] px-[12px] rounded-[8px] border flex items-center justify-center gap-[8px] text-[15px] text-[#1d1d1f] transition-colors disabled:opacity-40',
-      active ? 'border-[#141414] bg-[#f4f4f5]' : 'border-[#dcd9dd] bg-white hover:border-[#a9a4ab]',
+      'h-[34px] min-w-[34px] px-[12px] rounded-[10px] flex items-center justify-center gap-[8px] text-[13px] oz-ink transition-colors disabled:opacity-40',
+      active ? 'oz-soft2' : 'oz-soft hover:bg-[color:var(--oz-soft2)]',
       className
     )}
   >
@@ -304,7 +304,7 @@ export const PrimaryButton: FC<{
     onClick={onClick}
     disabled={disabled}
     className={clsx(
-      'h-[38px] px-[16px] rounded-[8px] bg-[#141414] text-white text-[15px] font-[500] flex items-center gap-[6px] hover:bg-[#2e2e2e] disabled:opacity-50 transition-colors',
+      'oz-btn',
       className
     )}
   >
@@ -318,13 +318,13 @@ export const SearchInput: FC<{
   placeholder?: string;
   className?: string;
 }> = ({ value, onChange, placeholder = 'Search', className }) => (
-  <label className={clsx('h-[38px] rounded-[8px] border border-[#dcd9dd] bg-white flex items-center gap-[8px] px-[10px] focus-within:border-[#141414]', className)}>
-    <span className="text-[#6b6670]">{I.search(16)}</span>
+  <label className={clsx('oz-field !h-[34px] flex items-center gap-[8px]', className)}>
+    <span className="oz-muted">{I.search(16)}</span>
     <input
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-[#1d1d1f] placeholder:text-[#77727a]"
+      className="flex-1 min-w-0 bg-transparent outline-none text-[13px] oz-ink placeholder:text-[color:var(--oz-faint)]"
     />
   </label>
 );
@@ -345,7 +345,7 @@ export const Dropdown: FC<{
           <div className="fixed inset-0 z-[40]" onClick={() => setOpen(false)} />
           <div
             className={clsx(
-              'absolute top-[calc(100%+6px)] z-[41] bg-white rounded-[12px] border border-[#e6e3e7] shadow-[0_12px_32px_rgba(20,20,20,0.14)] py-[6px] max-h-[420px] overflow-y-auto',
+              'absolute top-[calc(100%+6px)] z-[41] oz-card rounded-[14px] oz-shadow border oz-line p-[5px] max-h-[420px] overflow-y-auto oz-scroll',
               align === 'end' ? 'end-0' : 'start-0'
             )}
             style={{ width }}
@@ -368,13 +368,13 @@ export const MenuRow: FC<{
     type="button"
     onClick={onClick}
     className={clsx(
-      'w-full text-start px-[14px] py-[9px] text-[14px] flex items-center gap-[10px] transition-colors',
-      active ? 'bg-[#eef3ee] text-[#1d1d1f] font-[600]' : 'text-[#2f2b31] hover:bg-[#f5f3f5]'
+      'w-full text-start px-[10px] py-[8px] rounded-[9px] text-[13px] flex items-center gap-[10px] transition-colors',
+      active ? 'oz-soft oz-ink font-[600]' : 'oz-ink2 oz-hover'
     )}
   >
-    {icon && <span className="text-[#6b6670] flex">{icon}</span>}
+    {icon && <span className="oz-muted flex">{icon}</span>}
     <span className="flex-1 min-w-0 truncate">{children}</span>
-    {active && <span className="text-[#141414]">{I.check(16)}</span>}
+    {active && <span className="oz-ink">{I.check(16)}</span>}
   </button>
 );
 
@@ -386,9 +386,9 @@ export const Toggle: FC<{ on: boolean; onChange: (v: boolean) => void; label: st
     aria-checked={on}
     aria-label={label}
     onClick={() => onChange(!on)}
-    className={clsx('w-[30px] h-[17px] rounded-full relative transition-colors shrink-0', on ? 'bg-[#141414]' : 'bg-[#d6d2d7]')}
+    className={clsx('w-[30px] h-[17px] rounded-full relative transition-colors shrink-0', on ? 'oz-inv' : 'oz-soft2')}
   >
-    <span className={clsx('absolute top-[2px] w-[13px] h-[13px] rounded-full bg-white transition-all', on ? 'start-[15px]' : 'start-[2px]')} />
+    <span className={clsx('absolute top-[2px] w-[13px] h-[13px] rounded-full oz-card transition-all', on ? 'start-[15px]' : 'start-[2px]')} />
   </button>
 );
 
@@ -425,17 +425,17 @@ export const StatPill: FC<{
     onClick={onClick}
     disabled={!onClick}
     className={clsx(
-      'rounded-[14px] border px-[16px] py-[10px] flex flex-col items-center justify-center gap-[6px] min-w-[120px] text-center transition-colors',
-      active ? 'bg-[#f1f0f2] border-[#cfcbd0]' : 'bg-[#f7f6f8] border-[#e4e1e5]',
+      'rounded-[14px] border px-[16px] py-[11px] flex flex-col items-center justify-center gap-[6px] min-w-[120px] text-center transition-colors',
+      active ? 'oz-soft2 border-transparent' : 'oz-soft border-transparent',
       muted && 'opacity-50',
-      onClick && 'hover:border-[#a9a4ab] cursor-pointer'
+      onClick && 'hover:border-[color:var(--oz-line2)] cursor-pointer'
     )}
   >
-    <span className="text-[19px] leading-none text-[#1d1d1f] flex items-center gap-[6px] tabular-nums">
+    <span className="text-[19px] leading-none oz-ink flex items-center gap-[6px] tabular-nums">
       {value}
       <Tendance change={change} />
     </span>
-    <span className="text-[11.5px] text-[#4b464e] flex items-center gap-[6px]">
+    <span className="text-[11.5px] oz-ink2 flex items-center gap-[6px]">
       {color && <span className="w-[10px] h-[10px] rounded-full" style={{ background: color }} />}
       {label}
     </span>
@@ -443,7 +443,7 @@ export const StatPill: FC<{
 );
 
 export const Card: FC<{ children: ReactNode; className?: string }> = ({ children, className }) => (
-  <div className={clsx('bg-white rounded-[16px] border border-[#ebe8ec]', className)}>{children}</div>
+  <div className={clsx('oz-card rounded-[18px]', className)}>{children}</div>
 );
 
 export const EmptyState: FC<{ title: string; text?: string; action?: ReactNode; icon?: ReactNode }> = ({
@@ -453,9 +453,9 @@ export const EmptyState: FC<{ title: string; text?: string; action?: ReactNode; 
   icon,
 }) => (
   <div className="flex flex-col items-center justify-center text-center gap-[10px] py-[56px] px-[24px]">
-    {icon && <div className="w-[48px] h-[48px] rounded-full bg-[#f4f1f3] flex items-center justify-center text-[#141414]">{icon}</div>}
-    <div className="text-[17px] font-[600] text-[#1d1d1f]">{title}</div>
-    {text && <div className="text-[14px] text-[#5f5b62] max-w-[440px] leading-[1.5]">{text}</div>}
+    {icon && <div className="w-[48px] h-[48px] rounded-full oz-soft flex items-center justify-center oz-ink">{icon}</div>}
+    <div className="text-[15px] font-[500] oz-ink">{title}</div>
+    {text && <div className="text-[12.5px] oz-muted max-w-[440px] leading-[1.55]">{text}</div>}
     {action}
   </div>
 );
@@ -513,7 +513,7 @@ export const LineChart: FC<{
   const pas = Math.max(1, Math.ceil(dates.length / 7));
 
   if (!dates.length) {
-    return <div className="h-[200px] flex items-center justify-center text-[14px] text-[#6b6670]">No data for this period yet</div>;
+    return <div className="h-[200px] flex items-center justify-center text-[14px] oz-muted">No data for this period yet</div>;
   }
 
   return (
@@ -535,7 +535,7 @@ export const LineChart: FC<{
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height }} preserveAspectRatio="none">
         {graduations.map((g) => (
           <g key={g}>
-            <line x1={G} x2={W} y1={y(g)} y2={y(g)} stroke="#d9d6da" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <line x1={G} x2={W} y1={y(g)} y2={y(g)} stroke="var(--oz-line2)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           </g>
         ))}
         {bars?.map((b) => {
@@ -563,7 +563,7 @@ export const LineChart: FC<{
       </svg>
       <div className="absolute start-0 top-0 h-full pointer-events-none" style={{ width: `${(G / W) * 100}%` }}>
         {graduations.map((g) => (
-          <span key={g} className="absolute end-[8px] text-[12px] text-[#3a363c] -translate-y-1/2 tabular-nums" style={{ top: `${(y(g) / H) * 100}%` }}>
+          <span key={g} className="absolute end-[8px] text-[12px] oz-ink2 -translate-y-1/2 tabular-nums" style={{ top: `${(y(g) / H) * 100}%` }}>
             {compact(g)}
           </span>
         ))}
@@ -571,7 +571,7 @@ export const LineChart: FC<{
       <div className="relative h-[20px] -mt-[22px]">
         {dates.map((d, i) =>
           i % pas === 0 ? (
-            <span key={d} className="absolute text-[12px] text-[#3a363c] -translate-x-1/2 whitespace-nowrap" style={{ left: `${(x(i) / W) * 100}%` }}>
+            <span key={d} className="absolute text-[12px] oz-ink2 -translate-x-1/2 whitespace-nowrap" style={{ left: `${(x(i) / W) * 100}%` }}>
               {dateCourte(d)}
             </span>
           ) : null
@@ -579,13 +579,13 @@ export const LineChart: FC<{
       </div>
       {survol !== null && (
         <div
-          className="absolute top-[8px] z-[5] bg-white rounded-[12px] shadow-[0_10px_30px_rgba(20,20,20,0.16)] border border-[#eee] px-[14px] py-[12px] text-[12.5px] pointer-events-none min-w-[170px]"
+          className="absolute top-[8px] z-[5] oz-card rounded-[12px] shadow-[0_10px_30px_rgba(20,20,20,0.16)] border oz-line px-[14px] py-[12px] text-[12.5px] pointer-events-none min-w-[170px]"
           style={{
             left: `${(x(survol) / W) * 100}%`,
             transform: x(survol) > W * 0.6 ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)',
           }}
         >
-          <div className="text-[#5f5b62] mb-[8px]">{dateLongue(dates[survol])}</div>
+          <div className="oz-muted mb-[8px]">{dateLongue(dates[survol])}</div>
           {bars && (
             <div className="flex items-center gap-[8px] py-[3px]">
               <span className="w-[12px] h-[12px] rounded-[3px]" style={{ background: LIME }} />
@@ -611,7 +611,7 @@ export const LineChart: FC<{
 export const SegmentBar: FC<{ parts: { color: string; value: number; name: string }[] }> = ({ parts }) => {
   const total = parts.reduce((a, p) => a + p.value, 0);
   return (
-    <div className="flex h-[10px] w-[150px] rounded-full overflow-hidden bg-[#ebe8ec]">
+    <div className="flex h-[10px] w-[150px] rounded-full overflow-hidden oz-soft">
       {total > 0 &&
         parts.map((p) => (
           <span key={p.name} title={`${p.name}: ${p.value.toLocaleString('en-US')}`} style={{ width: `${(p.value / total) * 100}%`, background: p.color }} />

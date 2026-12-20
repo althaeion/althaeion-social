@@ -19,6 +19,7 @@ import { debutSemaine, finSemaine } from '@gitroom/frontend/components/launches/
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
+import { PageHeader, Pills } from '@gitroom/frontend/components/orbelo/theme';
 import {
   couleurReseau,
   Dropdown,
@@ -37,8 +38,8 @@ import {
 dayjs.extend(utc);
 
 const HAUTEUR = 78;
-const PASSE = '#f3f2f4';
-const MEILLEUR = '#f2fad8';
+const PASSE = 'var(--oz-past)';
+const MEILLEUR = 'rgba(184,227,74,.18)';
 
 const texte = (html: string) => {
   // un paragraphe = une ligne (le titre est la premiere, l extrait la suite)
@@ -89,7 +90,7 @@ const PostCard: FC<{
       }}
       title={texte(post.content).slice(0, 300)}
       className={clsx(
-        'bg-white rounded-[6px] shadow-[0_2px_8px_rgba(20,20,20,0.12)] border border-[#eceaec] border-s-[3px] text-start cursor-pointer hover:shadow-[0_6px_18px_rgba(20,20,20,0.18)] transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-[#141414]',
+        'oz-card rounded-[6px] shadow-[0_2px_8px_rgba(20,20,20,0.12)] border oz-line border-s-[3px] text-start cursor-pointer hover:shadow-[0_6px_18px_rgba(20,20,20,0.18)] transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-[#141414]',
         compact ? 'px-[7px] py-[5px]' : 'px-[9px] py-[7px]'
       )}
       style={{ borderInlineStartColor: couleurReseau(id) }}
@@ -102,15 +103,15 @@ const PostCard: FC<{
             {etat.label}
           </span>
         )}
-        <span className={clsx('ms-auto text-[#3a363c] tabular-nums', compact ? 'text-[10.5px]' : 'text-[11.5px]')}>{heure(d)}</span>
+        <span className={clsx('ms-auto oz-ink2 tabular-nums', compact ? 'text-[10.5px]' : 'text-[11.5px]')}>{heure(d)}</span>
       </div>
       {!compact ? (
         <>
-          <div className="mt-[5px] text-[12.5px] font-[700] text-[#1d1d1f] leading-[1.25] line-clamp-2">{titre || 'Untitled post'}</div>
-          {extrait && <div className="mt-[3px] text-[10.5px] text-[#4b464e] leading-[1.35] line-clamp-3">{extrait}</div>}
+          <div className="mt-[5px] text-[12.5px] font-[700] oz-ink leading-[1.25] line-clamp-2">{titre || 'Untitled post'}</div>
+          {extrait && <div className="mt-[3px] text-[10.5px] oz-ink2 leading-[1.35] line-clamp-3">{extrait}</div>}
         </>
       ) : (
-        <div className="mt-[2px] text-[11.5px] font-[600] text-[#1d1d1f] truncate">{titre || 'Untitled post'}</div>
+        <div className="mt-[2px] text-[11.5px] font-[600] oz-ink truncate">{titre || 'Untitled post'}</div>
       )}
     </div>
   );
@@ -127,7 +128,8 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
   const router = useRouter();
   const params = useSearchParams();
 
-  const [onglet, setOnglet] = useState<'calendar' | 'list' | 'autolists'>(display === 'list' ? 'list' : 'calendar');
+  const ongletUrl = (['calendar', 'list', 'autolists'].includes(params?.get('tab') || '') ? params?.get('tab') : '') as '' | 'calendar' | 'list' | 'autolists';
+  const [onglet, setOnglet] = useState<'calendar' | 'list' | 'autolists'>(ongletUrl || (display === 'list' ? 'list' : 'calendar'));
   const [vue, setVue] = useState<'day' | 'week' | 'month'>(display === 'list' ? 'week' : (display as any) || 'week');
   const [canaux, setCanaux] = useState(false);
   const [meilleur, setMeilleur] = useState<string>('');
@@ -141,6 +143,10 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
     router.replace('/launches');
     createPost();
   }, [params, integrations, createPost]);
+
+  useEffect(() => {
+    if (ongletUrl && ongletUrl !== onglet) changerOnglet(ongletUrl);
+  }, [ongletUrl]);
 
   useEffect(() => {
     const t = setTimeout(() => calendar.setListSearch(recherche), 350);
@@ -221,16 +227,23 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
   );
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 px-[44px] pt-[34px] pb-[20px] gap-[18px] relative" data-testid="planning-page" data-oa-skip="">
-      <UnderlineTabs
-        tabs={[
-          { key: 'calendar', label: 'Calendar' },
-          { key: 'list', label: 'List' },
-          { key: 'autolists', label: 'Autolists' },
-        ]}
-        value={onglet}
-        onChange={changerOnglet}
+    <div className="flex-1 flex flex-col min-w-0 gap-[14px] relative oz-ink" data-testid="planning-page" data-oa-skip="">
+      <PageHeader
+        title={onglet === 'calendar' ? 'Calendar' : onglet === 'list' ? 'List' : 'Autolists'}
+        description={
+          onglet === 'calendar'
+            ? 'Every post of every channel on one calendar. Click an empty slot to write for that time, drag a card to move it.'
+            : onglet === 'list'
+            ? 'The same posts as a list: search, filter by state, select several at once.'
+            : 'Posts that publish again on their own, every few days.'
+        }
+        actions={
+          <button type="button" className="oz-btn" onClick={() => (integrations.length ? createPost() : addChannel())}>
+            <span aria-hidden>+</span> {integrations.length ? 'Create post' : 'Add a channel'}
+          </button>
+        }
       />
+      <section className="oz-card rounded-[18px] p-[18px] flex flex-col gap-[14px] flex-1 min-h-0">
 
       {onglet !== 'autolists' && (
         <div className="flex items-center gap-[10px] flex-wrap">
@@ -238,24 +251,24 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
           {onglet === 'calendar' && (
             <>
               <ToolButton onClick={() => aller(vue, dayjs())}>{maintenant}</ToolButton>
-              <div className="h-[38px] rounded-[8px] border border-[#dcd9dd] bg-white flex items-center">
-                <button type="button" aria-label="Previous" onClick={() => decaler(-1)} className="w-[38px] h-full flex items-center justify-center hover:bg-[#f5f3f5] rounded-s-[8px]">
+              <div className="h-[34px] rounded-[10px] oz-soft flex items-center">
+                <button type="button" aria-label="Previous" onClick={() => decaler(-1)} className="w-[38px] h-full flex items-center justify-center oz-hover rounded-s-[8px]">
                   {I.left(18)}
                 </button>
-                <span className="px-[14px] min-w-[140px] text-center text-[15px] border-x border-[#e6e3e7] h-full flex items-center justify-center whitespace-nowrap">
+                <span className="px-[14px] min-w-[140px] text-center text-[13px] border-x border-[color:var(--oz-bg)] h-full flex items-center justify-center whitespace-nowrap">
                   {libellePeriode}
                 </span>
-                <button type="button" aria-label="Next" onClick={() => decaler(1)} className="w-[38px] h-full flex items-center justify-center hover:bg-[#f5f3f5] rounded-e-[8px]">
+                <button type="button" aria-label="Next" onClick={() => decaler(1)} className="w-[38px] h-full flex items-center justify-center oz-hover rounded-e-[8px]">
                   {I.right(18)}
                 </button>
               </div>
             </>
           )}
-          <div className="h-[38px] rounded-[8px] border border-[#dcd9dd] bg-white flex items-center">
+          <div className="h-[34px] rounded-[10px] oz-soft flex items-center">
             <Dropdown
               width={260}
               trigger={() => (
-                <button type="button" aria-label="Filter" className={clsx('w-[40px] h-[36px] flex items-center justify-center relative', filtresActifs && 'text-[#141414]')}>
+                <button type="button" aria-label="Filter" className={clsx('w-[40px] h-[36px] flex items-center justify-center relative', filtresActifs && 'oz-ink')}>
                   {I.filter(18)}
                   {!!filtresActifs && <span className="absolute top-[6px] end-[6px] w-[7px] h-[7px] rounded-full bg-[#f27ccf]" />}
                 </button>
@@ -263,8 +276,8 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
             >
               {() => (
                 <>
-                  <div className="px-[14px] py-[6px] text-[11px] uppercase tracking-[0.06em] text-[#6b6670]">Channels</div>
-                  {integrations.length === 0 && <div className="px-[14px] py-[6px] text-[13px] text-[#6b6670]">No channel connected</div>}
+                  <div className="px-[14px] py-[6px] text-[11px] uppercase tracking-[0.06em] oz-muted">Channels</div>
+                  {integrations.length === 0 && <div className="px-[14px] py-[6px] text-[13px] oz-muted">No channel connected</div>}
                   {integrations.map((i: any) => {
                     const on = calendar.listIntegrations.includes(i.id);
                     return (
@@ -282,7 +295,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
                   })}
                   {!!tags?.length && (
                     <>
-                      <div className="px-[14px] pt-[10px] pb-[6px] text-[11px] uppercase tracking-[0.06em] text-[#6b6670] border-t border-[#eee] mt-[6px]">Tags</div>
+                      <div className="px-[14px] pt-[10px] pb-[6px] text-[11px] uppercase tracking-[0.06em] oz-muted border-t oz-line mt-[6px]">Tags</div>
                       {tags.map((t: any) => {
                         const on = calendar.listTags.includes(t.name);
                         return (
@@ -299,7 +312,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
                     </>
                   )}
                   {!!filtresActifs && (
-                    <div className="border-t border-[#eee] mt-[6px] pt-[4px]">
+                    <div className="border-t oz-line mt-[6px] pt-[4px]">
                       <MenuRow
                         onClick={() => {
                           calendar.setListIntegrations([]);
@@ -326,7 +339,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
                 <>
                   {onglet === 'calendar' && (
                     <>
-                      <div className="px-[14px] py-[6px] text-[11px] uppercase tracking-[0.06em] text-[#6b6670]">View</div>
+                      <div className="px-[14px] py-[6px] text-[11px] uppercase tracking-[0.06em] oz-muted">View</div>
                       {(['day', 'week', 'month'] as const).map((v) => (
                         <MenuRow
                           key={v}
@@ -339,7 +352,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
                           {v === 'day' ? 'Day' : v === 'week' ? 'Week' : 'Month'}
                         </MenuRow>
                       ))}
-                      <div className="border-t border-[#eee] my-[6px]" />
+                      <div className="border-t oz-line my-[6px]" />
                     </>
                   )}
                   <MenuRow
@@ -371,8 +384,8 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
                 <button
                   type="button"
                   className={clsx(
-                    'h-[38px] min-w-[170px] px-[14px] rounded-[8px] border bg-white flex items-center justify-between gap-[10px] text-[15px]',
-                    meilleur ? 'border-[#141414]' : 'border-[#dcd9dd]'
+                    'h-[34px] min-w-[160px] px-[12px] rounded-[10px] oz-soft flex items-center justify-between gap-[10px] text-[13px] border',
+                    meilleur ? 'border-[color:var(--oz-inv)]' : 'oz-line'
                   )}
                 >
                   <span className="truncate">
@@ -384,7 +397,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
             >
               {(close) => (
                 <>
-                  <div className="px-[14px] py-[6px] text-[12.5px] text-[#6b6670] leading-[1.4]">
+                  <div className="px-[14px] py-[6px] text-[12.5px] oz-muted leading-[1.4]">
                     Highlights the time slots set on each channel (channel preferences).
                   </div>
                   <MenuRow active={!meilleur} onClick={() => (setMeilleur(''), close())}>
@@ -409,23 +422,28 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
               )}
             </Dropdown>
           )}
-          <Link href="/media" title="Media library" aria-label="Media library" className="h-[38px] w-[46px] rounded-[8px] border border-[#dcd9dd] bg-white flex items-center justify-center hover:border-[#a9a4ab]">
+          <Link href="/media" title="Media library" aria-label="Media library" className="h-[34px] w-[40px] rounded-[10px] oz-soft flex items-center justify-center oz-hover">
             {I.media(20)}
           </Link>
           <div className="flex-1" />
-          <PrimaryButton
-            onClick={() => (integrations.length ? createPost() : addChannel())}
-          >
-            <span className="text-[18px] leading-none">+</span>
-            {integrations.length ? 'Create post' : 'Add a channel'}
-          </PrimaryButton>
+          {onglet === 'calendar' && (
+            <Pills
+              items={[
+                { key: 'day', label: 'Day' },
+                { key: 'week', label: 'Week' },
+                { key: 'month', label: 'Month' },
+              ]}
+              value={vue}
+              onChange={(k) => changerVue(k as any)}
+            />
+          )}
         </div>
       )}
 
       {onglet === 'calendar' && integrations.length === 0 && (
-        <div className="rounded-[12px] border border-[#ebe8ec] bg-[#faf9fa] px-[18px] py-[14px] flex items-center gap-[14px]">
-          <div className="flex-1 text-[14px] text-[#3a363c]">
-            <b className="font-[600] text-[#1d1d1f]">No channel connected yet.</b> Connect Instagram, LinkedIn, Mastodon or any other network to plan posts here.
+        <div className="rounded-[12px] border oz-line oz-soft px-[18px] py-[14px] flex items-center gap-[14px]">
+          <div className="flex-1 text-[14px] oz-ink2">
+            <b className="font-[600] oz-ink">No channel connected yet.</b> Connect Instagram, LinkedIn, Mastodon or any other network to plan posts here.
           </div>
           <ToolButton onClick={addChannel}>Connect a channel</ToolButton>
         </div>
@@ -465,7 +483,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
                 onClick={() => calendar.setListState(s)}
                 className={clsx(
                   'h-[32px] px-[14px] rounded-full text-[13.5px] border transition-colors',
-                  calendar.listState === s ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-[#2f2b31] border-[#dcd9dd] hover:border-[#a9a4ab]'
+                  calendar.listState === s ? 'oz-inv border-[color:var(--oz-inv)]' : 'oz-card oz-ink2 oz-line hover:border-[color:var(--oz-line2)]'
                 )}
               >
                 {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -473,20 +491,22 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
               </button>
             ))}
           </div>
-          <div className="flex-1 min-h-0 overflow-auto rounded-[12px] border border-[#ebe8ec]">
+          <div className="flex-1 min-h-0 overflow-auto rounded-[12px] border oz-line">
             <ListView />
           </div>
         </div>
       )}
       {onglet === 'autolists' && <Autolists onOpen={(p) => editPost(p)()} />}
 
+      </section>
+
       {canaux && (
         <div className="fixed inset-0 z-[60] flex justify-end" role="dialog" aria-label="Channels">
           <div className="absolute inset-0 bg-[rgba(0,0,0,0.35)]" onClick={() => setCanaux(false)} />
-          <div className="relative w-[340px] max-w-[92vw] h-full bg-white shadow-[-12px_0_40px_rgba(20,20,20,0.2)] flex flex-col">
-            <div className="flex items-center px-[20px] h-[60px] border-b border-[#eee]">
+          <div className="relative w-[340px] max-w-[92vw] h-full oz-card shadow-[-12px_0_40px_rgba(20,20,20,0.2)] flex flex-col">
+            <div className="flex items-center px-[20px] h-[60px] border-b oz-line">
               <div className="flex-1 text-[17px] font-[600]">Channels</div>
-              <button type="button" aria-label="Close" onClick={() => setCanaux(false)} className="w-[34px] h-[34px] rounded-full flex items-center justify-center hover:bg-[#f4f1f3]">
+              <button type="button" aria-label="Close" onClick={() => setCanaux(false)} className="w-[34px] h-[34px] rounded-full flex items-center justify-center oz-hover">
                 {I.close(18)}
               </button>
             </div>
@@ -527,7 +547,7 @@ const GrilleJours: FC<{
   }, [posts]);
 
   const fond = (jour: dayjs.Dayjs) =>
-    jour.isSame(aujourdhui, 'day') ? TODAY : jour.isBefore(aujourdhui, 'day') ? PASSE : '#ffffff';
+    jour.isSame(aujourdhui, 'day') ? 'var(--oz-today)' : jour.isBefore(aujourdhui, 'day') ? PASSE : 'var(--oz-card)';
   const gabarit = `84px repeat(${jours}, minmax(0, 1fr))`;
 
   return (
@@ -536,15 +556,15 @@ const GrilleJours: FC<{
         <div />
         {colonnes.map((j) => (
           <div key={j.format('YYYY-MM-DD')} className="rounded-t-[4px] px-[10px] pt-[8px] pb-[6px]" style={{ background: fond(j) }} data-today={j.isSame(aujourdhui, 'day') || undefined}>
-            <div className="text-[9.5px] uppercase tracking-[0.08em] text-[#3a363c]">{j.format('ddd')}</div>
-            <div className="text-[22px] leading-[1.1] text-[#1d1d1f] tabular-nums">{j.format('DD')}</div>
+            <div className="text-[9.5px] uppercase tracking-[0.08em] oz-ink2">{j.format('ddd')}</div>
+            <div className="text-[22px] leading-[1.1] oz-ink tabular-nums">{j.format('DD')}</div>
           </div>
         ))}
       </div>
-      <div ref={defile} className="flex-1 min-h-0 overflow-y-auto border-t border-[#e6e3e7]" style={{ maxHeight: 'calc(100vh - 290px)' }}>
+      <div ref={defile} className="flex-1 min-h-0 overflow-y-auto border-t oz-line" style={{ maxHeight: 'calc(100vh - 290px)' }}>
         {Array.from({ length: 24 }, (_, h) => (
-          <div key={h} className="grid gap-x-[2px] border-b border-[#ecebed]" style={{ gridTemplateColumns: gabarit, minHeight: HAUTEUR }}>
-            <div className="text-[11px] text-[#3a363c] pt-[8px] ps-[4px] tabular-nums">{dayjs().hour(h).minute(0).format('h:mm a')}</div>
+          <div key={h} className="grid gap-x-[2px] border-b oz-line" style={{ gridTemplateColumns: gabarit, minHeight: HAUTEUR }}>
+            <div className="text-[11px] oz-ink2 pt-[8px] ps-[4px] tabular-nums">{dayjs().hour(h).minute(0).format('h:mm a')}</div>
             {colonnes.map((j) => {
               const cle = `${j.format('YYYY-MM-DD')}:${h}`;
               const quand = j.hour(h).minute(0).second(0);
@@ -556,7 +576,7 @@ const GrilleJours: FC<{
                   key={cle}
                   className={clsx('relative p-[5px] flex flex-col gap-[5px] group/case', !passe && 'cursor-pointer')}
                   style={{
-                    background: cible === cle ? '#ececee' : conseille && !j.isSame(aujourdhui, 'day') ? MEILLEUR : fond(j),
+                    background: cible === cle ? 'var(--oz-soft2)' : conseille && !j.isSame(aujourdhui, 'day') ? MEILLEUR : fond(j),
                   }}
                   onClick={() => !passe && onCreate(quand.isBefore(aujourdhui) ? aujourdhui.add(10, 'minute') : quand)}
                   onDragOver={(e) => {
@@ -595,7 +615,7 @@ const GrilleJours: FC<{
                     />
                   ))}
                   {!passe && !liste.length && (
-                    <span className="m-auto opacity-0 group-hover/case:opacity-100 text-[#6b6670] transition-opacity">{I.plus(16)}</span>
+                    <span className="m-auto opacity-0 group-hover/case:opacity-100 oz-muted transition-opacity">{I.plus(16)}</span>
                   )}
                 </div>
               );
@@ -633,7 +653,7 @@ const GrilleMois: FC<{
     <div className="flex-1 flex flex-col min-h-0" data-testid="planning-month">
       <div className="grid grid-cols-7 gap-[2px]">
         {jours.slice(0, 7).map((j) => (
-          <div key={j.day()} className="text-[10px] uppercase tracking-[0.08em] text-[#3a363c] px-[10px] pb-[6px]">
+          <div key={j.day()} className="text-[10px] uppercase tracking-[0.08em] oz-ink2 px-[10px] pb-[6px]">
             {j.format('ddd')}
           </div>
         ))}
@@ -649,7 +669,7 @@ const GrilleMois: FC<{
             <div
               key={k}
               className={clsx('p-[6px] flex flex-col gap-[4px] min-w-0', !passe && 'cursor-pointer', horsMois && 'opacity-55')}
-              style={{ background: auj ? TODAY : passe ? PASSE : '#fff', boxShadow: 'inset 0 0 0 1px #ecebed' }}
+              style={{ background: auj ? 'var(--oz-today)' : passe ? PASSE : 'var(--oz-card)', boxShadow: 'inset 0 0 0 1px var(--oz-line)' }}
               onClick={() => !passe && onCreate(auj ? aujourdhui.add(10, 'minute') : j.hour(9).minute(0))}
               onDragOver={(e) => !passe && e.preventDefault()}
               onDrop={(e) => {
@@ -659,7 +679,7 @@ const GrilleMois: FC<{
                 if (id && p && !passe) onMove(id, j.hour(datePost(p).hour()).minute(datePost(p).minute()));
               }}
             >
-              <div className={clsx('text-[13px] tabular-nums', auj ? 'font-[700] text-[#141414]' : 'text-[#3a363c]')}>{j.format('D')}</div>
+              <div className={clsx('text-[13px] tabular-nums', auj ? 'font-[700] oz-ink' : 'oz-ink2')}>{j.format('D')}</div>
               {liste.slice(0, 3).map((p) => (
                 <PostCard
                   key={p.id + (p.actualDate || '')}
@@ -682,7 +702,7 @@ const GrilleMois: FC<{
                     e.stopPropagation();
                     onDay(j);
                   }}
-                  className="text-[11.5px] text-[#141414] font-[600] text-start hover:underline"
+                  className="text-[11.5px] oz-ink font-[600] text-start hover:underline"
                 >
                   +{liste.length - 3} more
                 </button>
@@ -706,7 +726,7 @@ const Autolists: FC<{ onOpen: (p: any) => void }> = ({ onOpen }) => {
     },
     { revalidateOnFocus: false }
   );
-  if (isLoading) return <div className="py-[40px] text-center text-[14px] text-[#6b6670]">Loading…</div>;
+  if (isLoading) return <div className="py-[40px] text-center text-[14px] oz-muted">Loading…</div>;
   if (!data?.length)
     return (
       <EmptyState
@@ -716,9 +736,9 @@ const Autolists: FC<{ onOpen: (p: any) => void }> = ({ onOpen }) => {
       />
     );
   return (
-    <div className="rounded-[12px] border border-[#ebe8ec] overflow-hidden">
+    <div className="rounded-[12px] border oz-line overflow-hidden">
       <table className="w-full text-[14px]">
-        <thead className="bg-[#faf9fa] text-[#5f5b62] text-[12px] uppercase tracking-[0.05em]">
+        <thead className="oz-soft oz-muted text-[12px] uppercase tracking-[0.05em]">
           <tr>
             <th className="text-start font-[500] px-[16px] py-[10px]">Post</th>
             <th className="text-start font-[500] px-[16px] py-[10px]">Channel</th>
@@ -730,8 +750,8 @@ const Autolists: FC<{ onOpen: (p: any) => void }> = ({ onOpen }) => {
           {data.map((p: any) => {
             const { titre } = titreEtExtrait(p.content);
             return (
-              <tr key={p.id} className="border-t border-[#efedf0] hover:bg-[#fbfafb] cursor-pointer" onClick={() => onOpen(p)}>
-                <td className="px-[16px] py-[12px] font-[600] text-[#1d1d1f] max-w-[420px] truncate">{titre || 'Untitled post'}</td>
+              <tr key={p.id} className="border-t oz-line oz-hover cursor-pointer" onClick={() => onOpen(p)}>
+                <td className="px-[16px] py-[12px] font-[600] oz-ink max-w-[420px] truncate">{titre || 'Untitled post'}</td>
                 <td className="px-[16px] py-[12px]">
                   <span className="flex items-center gap-[8px]">
                     <NetworkIcon identifier={p.integration?.providerIdentifier} size={16} />

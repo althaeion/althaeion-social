@@ -82,7 +82,7 @@ export const Plugs = () => {
 
   if (isLoading || plugLoading) {
     return (
-      <div className="bg-newBgColorInner p-[20px] flex flex-1 flex-col gap-[15px] transition-all items-center justify-center">
+      <div className="p-[20px] flex flex-1 flex-col gap-[15px] transition-all items-center justify-center">
         <LoadingComponent />
       </div>
     );
@@ -104,9 +104,9 @@ export const Plugs = () => {
     );
   }
   return (
-    <div className="flex-1 min-w-0 flex bg-newBgColorInner">
-      <aside aria-label="Accounts" className="w-[288px] flex-none border-e border-black/10 bg-white overflow-y-auto">
-        <div className="px-[24px] pt-[24px] pb-[8px] text-[13px] font-[500] text-black/60">Accounts</div>
+    <div className="flex-1 min-w-0 flex ">
+      <aside aria-label="Accounts" className="w-[288px] flex-none border-e oz-line oz-card overflow-y-auto">
+        <div className="px-[24px] pt-[24px] pb-[8px] text-[13px] font-[500] oz-muted">Accounts</div>
         <ul className="flex flex-col gap-[2px] px-[12px] pb-[24px]">
           {sortedIntegrations.map((integration, index) => {
             const actif = currentIntegration?.id === integration.id;
@@ -126,7 +126,7 @@ export const Plugs = () => {
                   }}
                   className={clsx(
                     'w-full flex items-center gap-[12px] px-[12px] py-[10px] rounded-[6px] text-start transition-colors',
-                    actif ? 'bg-black/[0.05]' : 'hover:bg-black/[0.03]',
+                    actif ? 'oz-soft' : 'oz-hover',
                     integration.disabled && 'opacity-50'
                   )}
                 >
@@ -147,7 +147,7 @@ export const Plugs = () => {
                       height={18}
                     />
                   </span>
-                  <span className="flex-1 min-w-0 truncate text-[15px] text-black/90">{integration.name}</span>
+                  <span className="flex-1 min-w-0 truncate text-[15px] oz-ink">{integration.name}</span>
                   {(integration.inBetweenSteps || integration.refreshNeeded) && <Badge tone="bad">Reconnect</Badge>}
                 </button>
               </li>
@@ -156,8 +156,8 @@ export const Plugs = () => {
         </ul>
       </aside>
       <div className="flex-1 min-w-0 flex flex-col overflow-y-auto">
-        <div className="flex items-center px-[32px] h-[64px] border-b border-black/10 bg-white">
-          <h2 className="text-[16px] font-[500] text-black/90 truncate">{currentIntegration?.name}</h2>
+        <div className="flex items-center px-[32px] h-[64px] border-b oz-line oz-card">
+          <h2 className="text-[16px] font-[500] oz-ink truncate">{currentIntegration?.name}</h2>
         </div>
         <div className="p-[32px] flex-1">
           <PlugsContext.Provider value={currentIntegrationPlug}>

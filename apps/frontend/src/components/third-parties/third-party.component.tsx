@@ -114,13 +114,13 @@ export const ThirdPartyComponent = () => {
     <MixpostPage description="Services Social Media works with, such as video and image generators. Connect one with its key, then use it from the editor." large>
       <Panel title="Connected" description={data?.length ? `${data.length} service${data.length > 1 ? 's' : ''}` : undefined}>
         {isLoading ? (
-          <p className="text-[14px] text-black/60">Loading…</p>
+          <p className="text-[14px] oz-muted">Loading…</p>
         ) : !data?.length ? (
           <Empty title="Nothing connected yet" text="Pick a service below to connect it." />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-[12px]">
             {data.map((p: any) => (
-              <div key={p.id} className="flex items-center gap-[12px] border border-black/10 rounded-[8px] px-[16px] py-[14px] bg-white">
+              <div key={p.id} className="flex items-center gap-[12px] border oz-line rounded-[8px] px-[16px] py-[14px] oz-card">
                 <ImageWithFallback
                   fallbackSrc={`/icons/third-party/${p.identifier}.png`}
                   src={`/icons/third-party/${p.identifier}.png`}
@@ -130,8 +130,8 @@ export const ThirdPartyComponent = () => {
                   height={36}
                 />
                 <div className="flex-1 min-w-0">
-                  <div className="text-[15px] font-[500] text-black/90 truncate">{p.name}</div>
-                  <div className="text-[13px] text-black/60 truncate">{p.title}</div>
+                  <div className="text-[15px] font-[500] oz-ink truncate">{p.name}</div>
+                  <div className="text-[13px] oz-muted truncate">{p.title}</div>
                 </div>
                 <ThirdPartyMenuComponent reload={mutate} tParty={p} />
               </div>

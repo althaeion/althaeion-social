@@ -81,8 +81,8 @@ export const SystemStatusComponent: FC = () => {
     <div className="flex flex-col gap-[24px] w-full">
       <div className="flex items-center gap-[12px]">
         <div className="flex flex-col flex-1">
-          <h2 className="text-[18px] font-[500] text-black/90">Status</h2>
-          <div className="text-[14px] text-black/60">
+          <h2 className="text-[18px] font-[500] oz-ink">Status</h2>
+          <div className="text-[14px] oz-muted">
             {data
               ? resume.error
                 ? `${resume.error} problem(s) need attention`
@@ -97,7 +97,7 @@ export const SystemStatusComponent: FC = () => {
           type="button"
           onClick={() => mutate()}
           disabled={isValidating}
-          className="h-[40px] px-[16px] rounded-[6px] bg-white border border-black/15 text-[14px] font-[500] text-black/90 hover:bg-black/[0.03] disabled:opacity-40"
+          className="h-[40px] px-[16px] rounded-[6px] oz-card border oz-line text-[14px] font-[500] oz-ink oz-hover disabled:opacity-40"
         >
           {isValidating ? 'Checking…' : 'Check again'}
         </button>
@@ -120,7 +120,7 @@ export const SystemStatusComponent: FC = () => {
               aria-selected={tab === t.key}
               onClick={() => setTab(t.key)}
               className={`text-start h-[40px] px-[12px] rounded-[6px] text-[15px] ${
-                tab === t.key ? 'bg-black/[0.05] text-black/90 font-[500]' : 'text-black/70 hover:bg-black/[0.03]'
+                tab === t.key ? 'oz-soft oz-ink font-[500]' : 'oz-ink2 oz-hover'
               }`}
             >
               {t.label}
@@ -128,7 +128,7 @@ export const SystemStatusComponent: FC = () => {
           ))}
         </div>
 
-        <div className="flex-1 min-w-0 bg-white rounded-[8px] border border-black/10 overflow-hidden">
+        <div className="flex-1 min-w-0 oz-card rounded-[8px] border oz-line overflow-hidden">
           {isLoading ? (
             <div className="p-[30px] flex justify-center"><LoadingComponent /></div>
           ) : error ? (
@@ -137,11 +137,11 @@ export const SystemStatusComponent: FC = () => {
             <table className="w-full text-[14px]">
               <tbody>
                 {data!.health.map((h) => (
-                  <tr key={h.key} className="border-b border-black/[0.06] last:border-b-0 hover:bg-black/[0.015]">
+                  <tr key={h.key} className="border-b oz-line last:border-b-0 oz-hover">
                     <td className="px-[24px] py-[12px] w-[230px] align-top"><Badge variant={h.variant}>{h.label}</Badge></td>
                     <td className="px-[24px] py-[12px]">
                       <div>{h.message}</div>
-                      {!!h.hint && <div className="text-[13px] text-black/60 mt-[2px] break-words">{h.hint}</div>}
+                      {!!h.hint && <div className="text-[13px] oz-muted mt-[2px] break-words">{h.hint}</div>}
                     </td>
                   </tr>
                 ))}
@@ -151,7 +151,7 @@ export const SystemStatusComponent: FC = () => {
             <table className="w-full text-[14px]">
               <tbody>
                 {(tab === 'versions' ? data!.versions : data!.drivers).map((v) => (
-                  <tr key={v.label} className="border-b border-black/[0.06] last:border-b-0 hover:bg-black/[0.015]">
+                  <tr key={v.label} className="border-b oz-line last:border-b-0 oz-hover">
                     <td className="px-[24px] py-[12px] w-[230px] font-[600]">{v.label}</td>
                     <td className="px-[24px] py-[12px] break-all tabular-nums">{v.value}</td>
                   </tr>

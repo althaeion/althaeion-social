@@ -1,7 +1,7 @@
 'use client';
 
 import React, { ReactNode, useCallback } from 'react';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Inter } from 'next/font/google';
 
 import clsx from 'clsx';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
@@ -26,11 +26,11 @@ import { AnnouncementBanner } from '@gitroom/frontend/components/layout/announce
 import { PreConditionComponent } from '@gitroom/frontend/components/layout/pre-condition.component';
 import { FirstBillingComponent } from '@gitroom/frontend/components/billing/first.billing.component';
 import { TrialTracker } from '@gitroom/frontend/components/layout/gtm.component';
-import { MetricoolTopBar } from '@gitroom/frontend/components/metricool/top.bar';
+import { OzTheme } from '@gitroom/frontend/components/orbelo/theme';
+import { OzShell } from '@gitroom/frontend/components/orbelo/shell';
 
-const jakartaSans = Plus_Jakarta_Sans({
-  weight: ['600', '500', '700'],
-  style: ['normal', 'italic'],
+const jakartaSans = Inter({
+  weight: ['400', '500', '600', '700'],
   subsets: ['latin'],
 });
 
@@ -73,9 +73,10 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
             <PreConditionComponent />
             <NewSubscription />
             <ContinueProvider />
+            <OzTheme>
             <div
               className={clsx(
-                'flex flex-col min-h-screen min-w-screen text-[#1d1d1f] bg-[#f3f1f4] p-[12px]',
+                'flex flex-col min-h-screen min-w-screen',
                 jakartaSans.className
               )}
             >
@@ -85,17 +86,13 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
               ) : (
                 <>
                   <AnnouncementBanner />
-                  {/* ALTHAEION (20/12) — mise en page des captures du proprietaire : barre du haut aubergine, contenu blanc dessous. */}
-                  <div className="flex-1 flex flex-col">
-                    <Support />
-                    <MetricoolTopBar />
-                    <div className="flex-1 flex flex-col bg-white rounded-b-[18px] border border-t-0 border-[#ebe8ec] overflow-hidden blurMe">
-                      <div className="flex flex-1 min-h-0">{children}</div>
-                    </div>
-                  </div>
+                  {/* ALTHAEION (20/12) — nouvelle interface (captures du proprietaire) : colonne flottante + contenu sur gris. */}
+                  <Support />
+                  <OzShell>{children}</OzShell>
                 </>
               )}
             </div>
+            </OzTheme>
           </CheckPayment>
         </MantineWrapper>
       </CopilotKit>

@@ -93,7 +93,7 @@ export const AutopilotComponent = () => {
       description={
         <>
           Keeps the calendar filled without being asked. It counts what is already queued and only tops up the gap, so a busy week
-          costs nothing. It writes <strong className="font-[600] text-black/80">drafts</strong> unless you turn that off, and it stops
+          costs nothing. It writes <strong className="font-[600] oz-ink2">drafts</strong> unless you turn that off, and it stops
           at a credit ceiling you set.
         </>
       }
@@ -128,7 +128,7 @@ export const AutopilotComponent = () => {
             })}
           </div>
         ) : (
-          <p className="text-[14px] text-black/60">Connect an account first, from the calendar.</p>
+          <p className="text-[14px] oz-muted">Connect an account first, from the calendar.</p>
         )}
       </ActionSection>
 
@@ -161,9 +161,9 @@ export const AutopilotComponent = () => {
           </Field>
           <label className="flex items-start gap-[12px] cursor-pointer">
             <input type="checkbox" className="mt-[3px] w-[16px] h-[16px] accent-black" checked={!!state.autoApprove} onChange={(e) => set('autoApprove', e.target.checked)} />
-            <span className="text-[14px] text-black/90">
+            <span className="text-[14px] oz-ink">
               Publish without review
-              <span className="block text-[13px] text-black/60">Off by default. With this on, posts go out unattended.</span>
+              <span className="block text-[13px] oz-muted">Off by default. With this on, posts go out unattended.</span>
             </span>
           </label>
         </div>
@@ -176,10 +176,10 @@ export const AutopilotComponent = () => {
           <Table head={['When', 'Created', 'Already queued', 'Problem']}>
             {(runs || []).map((run: any) => (
               <tr key={run.id}>
-                <Td className="tabular-nums text-black/70">{new Date(run.createdAt).toLocaleString()}</Td>
+                <Td className="tabular-nums oz-ink2">{new Date(run.createdAt).toLocaleString()}</Td>
                 <Td className="tabular-nums">{run.created}</Td>
                 <Td className="tabular-nums">{run.skipped}</Td>
-                <Td className={run.error ? 'text-red-700' : 'text-black/40'}>{run.error || '—'}</Td>
+                <Td className={run.error ? 'text-red-700' : 'oz-faint'}>{run.error || '—'}</Td>
               </tr>
             ))}
           </Table>

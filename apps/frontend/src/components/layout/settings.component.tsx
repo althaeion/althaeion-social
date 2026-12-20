@@ -1,4 +1,5 @@
 'use client';
+import { PageHeader } from '@gitroom/frontend/components/orbelo/theme';
 
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import React, {
@@ -82,7 +83,9 @@ export const SettingsPopup: FC<{
     close();
   }, []);
 
-  const [tab, setTab] = useState('global_settings');
+  // ALTHAEION (20/12) : la sous-page vient de l adresse (?tab=…), choisie dans la colonne de la nouvelle interface.
+  const parametres = useSearchParams();
+  const tab = parametres?.get('tab') || 'global_settings';
 
   const t = useT();
   const list = useMemo(() => {
@@ -124,32 +127,13 @@ export const SettingsPopup: FC<{
 
   return (
     <>
-      {/* ALTHAEION (20/12) : colonne de navigation des reglages facon Mixpost (blanche, trait fin, onglet actif gris clair). */}
-      <div className="w-[288px] flex-none border-e border-black/10 bg-white px-[12px] py-[24px] flex flex-col overflow-y-auto">
-        <div className="flex flex-1 flex-col gap-[2px]">
-          {list.map(({ tab: tabKey, label }) => (
-            <div
-              key={tabKey}
-              className={clsx(
-                'cursor-pointer flex items-center px-[12px] h-[40px] rounded-[6px] text-[15px] text-black/80 hover:bg-black/[0.03]',
-                tabKey === tab && 'bg-black/[0.05] text-black/90 font-[500]'
-              )}
-              onClick={() => setTab(tabKey)}
-            >
-              {label}
-            </div>
-          ))}
-        </div>
-        <div>
-          {showLogout && (
-            <div className="mt-4">
-              <LogoutComponent />
-            </div>
-          )}
-        </div>
-      </div>
-      <div className="flex-1 min-w-0 bg-newBgColorInner overflow-y-auto">
-        <div className="mx-auto w-full max-w-[1120px] px-[40px] py-[32px]">
+      <div className="flex-1 min-w-0 oz-ink">
+        <div className="mx-auto w-full max-w-[1200px]">
+        <PageHeader
+          title={list.find((x) => x.tab === tab)?.label || 'Settings'}
+          description="Preferences of this workspace: how dates and weeks are shown, notifications, webhooks, reusable sets and signatures, connected apps and network keys."
+          actions={showLogout ? <LogoutComponent /> : undefined}
+        />
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(submit)}>
             {!!getRef && (
@@ -157,7 +141,7 @@ export const SettingsPopup: FC<{
             )}
             <div
               className={clsx(
-                'w-full mx-auto gap-[24px] flex flex-col relative',
+                'w-full mx-auto gap-[24px] flex flex-col relative oz-card rounded-[18px] p-[24px]',
                 !getRef && 'rounded-[4px]'
               )}
             >

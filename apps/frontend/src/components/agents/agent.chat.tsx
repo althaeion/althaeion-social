@@ -91,9 +91,9 @@ const Accueil: FC = () => {
   if (messages.length) return null;
   return (
     <div className="absolute inset-x-0 top-0 bottom-[150px] z-[2] flex flex-col items-center justify-center px-[24px] pointer-events-none" data-testid="agent-accueil">
-      <div className="w-[52px] h-[52px] rounded-full bg-[#141414] text-white flex items-center justify-center mb-[16px]">{I.agent(24)}</div>
-      <h1 className="text-[26px] font-[600] text-[#141414] tracking-[-0.01em] text-center">What should we post?</h1>
-      <p className="text-[14.5px] text-[#5f5b62] mt-[6px] text-center max-w-[520px]">
+      <div className="w-[52px] h-[52px] rounded-full oz-inv flex items-center justify-center mb-[16px]">{I.agent(24)}</div>
+      <h1 className="text-[26px] font-[600] oz-ink tracking-[-0.01em] text-center">What should we post?</h1>
+      <p className="text-[14.5px] oz-muted mt-[6px] text-center max-w-[520px]">
         {properties.length
           ? `Writing for ${properties.length} channel${properties.length > 1 ? 's' : ''}. Ask for a post, a plan or a picture; nothing is published until you confirm.`
           : 'Pick the channels on the left, then ask for a post, a plan or a picture. Nothing is published until you confirm.'}
@@ -104,10 +104,10 @@ const Accueil: FC = () => {
             key={x.t}
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('agent-suggestion', { detail: x.p }))}
-            className="text-start rounded-[14px] border border-[#e4e2e5] bg-white px-[16px] py-[14px] hover:border-[#141414] transition-colors"
+            className="text-start rounded-[14px] border oz-line oz-card px-[16px] py-[14px] hover:border-[color:var(--oz-inv)] transition-colors"
           >
-            <div className="text-[14.5px] font-[600] text-[#141414]">{x.t}</div>
-            <div className="text-[12.5px] text-[#5f5b62] mt-[3px]">{x.d}</div>
+            <div className="text-[14.5px] font-[600] oz-ink">{x.t}</div>
+            <div className="text-[12.5px] oz-muted mt-[3px]">{x.d}</div>
           </button>
         ))}
       </div>

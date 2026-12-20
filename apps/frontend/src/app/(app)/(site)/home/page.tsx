@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Home', description: '' };
 
 export default async function Page() {
   return (
-    <div className="bg-newBgColorInner flex-1 min-w-0 flex-col flex p-[20px] gap-[12px] overflow-y-auto">
+    <div className="flex-1 min-w-0 flex-col flex oz-ink">
       <HomeComponent />
     </div>
   );

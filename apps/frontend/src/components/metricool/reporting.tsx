@@ -11,6 +11,7 @@ import clsx from 'clsx';
 import useSWR from 'swr';
 import Link from 'next/link';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
+import { PageHeader, Pills } from '@gitroom/frontend/components/orbelo/theme';
 import {
   Card,
   compact,
@@ -150,67 +151,56 @@ export const MetricoolReporting: FC = () => {
   const nomCompte = compte === 'all' ? 'All channels' : comptes.find((c) => c.id === compte)?.name || '';
 
   return (
-    <div className="flex-1 min-w-0 overflow-y-auto px-[28px] py-[22px] flex flex-col gap-[16px] bg-[#f6f5f7]" data-testid="reporting-page" data-oa-skip="">
-      <Card className="px-[22px] py-[18px] flex flex-col gap-[16px]">
-        <div className="flex items-center gap-[12px] flex-wrap">
-          <h1 className="text-[17px] font-[600] text-[#1d1d1f]">Performance report · {nomCompte}</h1>
-          <div className="flex-1" />
-          <span className="text-[12.5px] text-[#3a363c]">
-            Dashboard based on {posts.length} post{posts.length === 1 ? '' : 's'}
-          </span>
-          <Dropdown
-            align="end"
-            width={240}
-            trigger={() => (
-              <button type="button" className="h-[28px] px-[10px] rounded-[6px] bg-[#141414] text-white text-[12px] flex items-center gap-[6px]">
-                {I.filter(13)} {nomCompte}
-              </button>
-            )}
-          >
-            {(close) => (
-              <>
-                <MenuRow active={compte === 'all'} onClick={() => (setCompte('all'), close())}>
-                  All channels
-                </MenuRow>
-                {comptes.map((c) => (
-                  <MenuRow key={c.id} active={compte === c.id} icon={<NetworkIcon identifier={c.providerIdentifier} size={16} />} onClick={() => (setCompte(c.id), close())}>
-                    {c.name}
+    <div className="flex-1 min-w-0 flex flex-col gap-[14px] oz-ink" data-testid="reporting-page" data-oa-skip="">
+      <PageHeader
+        title="Reporting"
+        description={`Dashboard based on ${posts.length} published post${posts.length === 1 ? '' : 's'} · ${nomCompte}. Views and interactions are read post by post from each network.`}
+        actions={
+          <>
+            <Pills
+              items={PERIODES.map((p) => ({ key: String(p.key), label: p.label.replace('Last ', '') }))}
+              value={String(jours)}
+              onChange={(k) => setJours(Number(k))}
+            />
+            <Dropdown
+              align="end"
+              width={240}
+              trigger={() => (
+                <button type="button" className="oz-pill">
+                  {I.filter(12)} {nomCompte}
+                </button>
+              )}
+            >
+              {(close) => (
+                <>
+                  <MenuRow active={compte === 'all'} onClick={() => (setCompte('all'), close())}>
+                    All channels
                   </MenuRow>
-                ))}
-              </>
-            )}
-          </Dropdown>
-          <Dropdown
-            align="end"
-            width={190}
-            trigger={() => (
-              <button type="button" className="h-[28px] px-[10px] rounded-[6px] bg-[#141414] text-white text-[12px] flex items-center gap-[6px]">
-                {PERIODES.find((p) => p.key === jours)?.label} {I.down(13)}
-              </button>
-            )}
-          >
-            {(close) =>
-              PERIODES.map((p) => (
-                <MenuRow key={p.key} active={p.key === jours} onClick={() => (setJours(p.key), close())}>
-                  {p.label}
-                </MenuRow>
-              ))
-            }
-          </Dropdown>
-          <button type="button" onClick={() => window.print()} className="h-[28px] px-[10px] rounded-[6px] bg-[#141414] text-white text-[12px]">
-            Print / PDF
-          </button>
-        </div>
+                  {comptes.map((c) => (
+                    <MenuRow key={c.id} active={compte === c.id} icon={<NetworkIcon identifier={c.providerIdentifier} size={16} />} onClick={() => (setCompte(c.id), close())}>
+                      {c.name}
+                    </MenuRow>
+                  ))}
+                </>
+              )}
+            </Dropdown>
+            <button type="button" onClick={() => window.print()} className="oz-pill">
+              Print / PDF
+            </button>
+          </>
+        }
+      />
+      <Card className="px-[22px] py-[20px] flex flex-col gap-[16px]">
 
         {isLoading ? (
-          <div className="py-[50px] text-center text-[14px] text-[#6b6670]">Loading…</div>
+          <div className="py-[50px] text-center text-[14px] oz-muted">Loading…</div>
         ) : !tous.length ? (
           <EmptyState
             icon={I.reporting(22)}
             title={`No published post in the ${PERIODES.find((p) => p.key === jours)?.label.toLowerCase()}`}
             text="The report adds up the views and interactions of every post that went out. Publish from Planning and come back once the networks have counted."
             action={
-              <Link href="/launches" className="mt-[6px] h-[38px] px-[16px] rounded-[8px] bg-[#141414] text-white text-[14.5px] flex items-center">
+              <Link href="/launches" className="mt-[6px] oz-btn">
                 Go to Planning
               </Link>
             }
@@ -223,10 +213,10 @@ export const MetricoolReporting: FC = () => {
                 { t: 'Total Interactions', v: compact(totaux.interactions), on: inter, set: setInter },
                 { t: 'Total Content', v: String(posts.length), on: contenu, set: setContenu },
               ].map((k) => (
-                <div key={k.t} className="rounded-[12px] border border-[#e4e1e5] px-[14px] py-[10px] flex items-end">
+                <div key={k.t} className="rounded-[12px] border oz-line px-[14px] py-[10px] flex items-end">
                   <div className="flex-1">
-                    <div className="text-[11px] text-[#3a363c]">{k.t}</div>
-                    <div className="text-[24px] text-[#1d1d1f] tabular-nums leading-[1.2]">{chargeChiffres && k.t !== 'Total Content' ? '…' : k.v}</div>
+                    <div className="text-[11px] oz-ink2">{k.t}</div>
+                    <div className="text-[24px] oz-ink tabular-nums leading-[1.2]">{chargeChiffres && k.t !== 'Total Content' ? '…' : k.v}</div>
                   </div>
                   <Toggle on={k.on} onChange={k.set} label={`Show ${k.t} on the chart`} />
                 </div>
@@ -250,12 +240,12 @@ export const MetricoolReporting: FC = () => {
               ]}
             />
             {totaux.mesures < lus.length && !chargeChiffres && (
-              <p className="text-[12.5px] text-[#6b6670]">
+              <p className="text-[12.5px] oz-muted">
                 {lus.length - totaux.mesures} of {lus.length} posts have no figures yet: their network does not share per-post statistics, or has not counted them yet.
               </p>
             )}
             {posts.length > LUS_AU_PLUS && (
-              <p className="text-[12.5px] text-[#6b6670]">Figures read for the {LUS_AU_PLUS} most recent posts.</p>
+              <p className="text-[12.5px] oz-muted">Figures read for the {LUS_AU_PLUS} most recent posts.</p>
             )}
           </>
         )}
@@ -264,12 +254,12 @@ export const MetricoolReporting: FC = () => {
       {!!tous.length && (
         <Card className="px-[22px] py-[18px] flex flex-col gap-[14px]">
           <div className="flex items-center gap-[12px]">
-            <h2 className="text-[14.5px] text-[#1d1d1f] flex-1">Top 5 best performing posts by social metric</h2>
+            <h2 className="text-[14.5px] oz-ink flex-1">Top 5 best performing posts by social metric</h2>
             <Dropdown
               align="end"
               width={200}
               trigger={(open) => (
-                <button type="button" className="h-[32px] px-[12px] rounded-[8px] border border-[#dcd9dd] text-[13.5px] flex items-center gap-[8px] bg-white">
+                <button type="button" className="h-[32px] px-[12px] rounded-[8px] border oz-line text-[13.5px] flex items-center gap-[8px] oz-card">
                   {METRIQUES.find((m) => m.key === classement)?.label}
                   <span className={clsx('transition-transform', open && 'rotate-180')}>{I.down(14)}</span>
                 </button>
@@ -285,9 +275,9 @@ export const MetricoolReporting: FC = () => {
             </Dropdown>
           </div>
           {chargeChiffres ? (
-            <div className="py-[30px] text-center text-[14px] text-[#6b6670]">Reading the figures of each post…</div>
+            <div className="py-[30px] text-center text-[14px] oz-muted">Reading the figures of each post…</div>
           ) : !top.length ? (
-            <div className="py-[30px] text-center text-[14px] text-[#6b6670]">None of these posts has figures from its network yet.</div>
+            <div className="py-[30px] text-center text-[14px] oz-muted">None of these posts has figures from its network yet.</div>
           ) : (
             <div className="grid grid-cols-5 gap-[14px]">
               {top.map((p) => {
@@ -303,20 +293,20 @@ export const MetricoolReporting: FC = () => {
                     href={p.releaseURL || undefined}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-[10px] border-[2px] bg-white overflow-hidden flex flex-col hover:shadow-[0_8px_22px_rgba(20,20,20,0.14)] transition-shadow"
+                    className="rounded-[10px] border-[2px] oz-card overflow-hidden flex flex-col hover:shadow-[0_8px_22px_rgba(20,20,20,0.14)] transition-shadow"
                     style={{ borderColor: couleurReseau(id) }}
                   >
                     <div className="px-[10px] pt-[8px] pb-[6px] flex items-start gap-[6px]">
                       <div className="flex-1 min-w-0">
-                        <div className="text-[15px] text-[#1d1d1f] tabular-nums">{v}</div>
-                        <div className="text-[10px] text-[#3a363c]">{METRIQUES.find((m) => m.key === classement)?.label}</div>
+                        <div className="text-[15px] oz-ink tabular-nums">{v}</div>
+                        <div className="text-[10px] oz-ink2">{METRIQUES.find((m) => m.key === classement)?.label}</div>
                       </div>
                       <NetworkIcon identifier={id} size={14} />
                     </div>
                     {p.image ? (
-                      <img src={p.image} alt="" className="w-full aspect-[4/5] object-cover bg-[#f1eff2]" />
+                      <img src={p.image} alt="" className="w-full aspect-[4/5] object-cover oz-soft" />
                     ) : (
-                      <div className="aspect-[4/5] bg-[#f6f4f7] px-[10px] py-[10px] text-[12px] text-[#3a363c] leading-[1.45] overflow-hidden">
+                      <div className="aspect-[4/5] oz-soft px-[10px] py-[10px] text-[12px] oz-ink2 leading-[1.45] overflow-hidden">
                         {p.excerpt || nomReseau(id)}
                       </div>
                     )}

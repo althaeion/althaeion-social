@@ -9,6 +9,7 @@ import React, { FC, useCallback, useState } from 'react';
 import clsx from 'clsx';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useToaster } from '@gitroom/react/toaster/toaster';
+import { PageHeader } from '@gitroom/frontend/components/orbelo/theme';
 import {
   Card,
   couleurReseau,
@@ -78,22 +79,20 @@ export const AdsComponent = () => {
   };
 
   return (
-    <div className="flex-1 min-w-0 overflow-y-auto px-[36px] py-[28px] flex flex-col gap-[18px] bg-[#f6f5f7]" data-testid="ads-page" data-oa-skip="">
-      <div className="flex items-center gap-[14px]">
-        <div className="flex-1">
-          <h1 className="text-[20px] font-[600] text-[#1d1d1f]">Campaigns</h1>
-          <p className="text-[13.5px] text-[#5f5b62] mt-[2px]">
-            A brief goes in, a matrix of ad variants comes out: one per angle and funnel stage, for each network, in your brand voice. Nothing is published without you.
-          </p>
-        </div>
-        <PrimaryButton onClick={() => setFenetre(true)}>
-          <span className="text-[18px] leading-none">+</span> Create campaign
-        </PrimaryButton>
-      </div>
+    <div className="flex-1 min-w-0 flex flex-col gap-[14px] oz-ink" data-testid="ads-page" data-oa-skip="">
+      <PageHeader
+        title="Ads"
+        description="A brief goes in, a matrix of ad variants comes out: one per angle and funnel stage, for each network, in your brand voice. Nothing is published without you."
+        actions={
+          <button type="button" className="oz-btn" onClick={() => setFenetre(true)}>
+            <span aria-hidden>+</span> Create campaign
+          </button>
+        }
+      />
 
       <Card className="overflow-hidden">
         {isLoading ? (
-          <div className="py-[50px] text-center text-[14px] text-[#6b6670]">Loading…</div>
+          <div className="py-[50px] text-center text-[14px] oz-muted">Loading…</div>
         ) : !liste.length ? (
           <EmptyState
             icon={I.ads(22)}
@@ -107,7 +106,7 @@ export const AdsComponent = () => {
           />
         ) : (
           <table className="w-full text-[14px]">
-            <thead className="bg-[#faf9fa] text-[#5f5b62] text-[11.5px] uppercase tracking-[0.06em]">
+            <thead className="oz-soft oz-muted text-[11.5px] uppercase tracking-[0.06em]">
               <tr>
                 <th className="text-start font-[500] px-[20px] py-[12px]">Campaign</th>
                 <th className="text-start font-[500] px-[20px] py-[12px]">Objective</th>
@@ -119,12 +118,12 @@ export const AdsComponent = () => {
             <tbody>
               {liste.map((c: any) => (
                 <React.Fragment key={c.id}>
-                  <tr className="border-t border-[#efedf0]">
-                    <td className="px-[20px] py-[14px] font-[600] text-[#1d1d1f]">{c.name}</td>
+                  <tr className="border-t oz-line">
+                    <td className="px-[20px] py-[14px] font-[600] oz-ink">{c.name}</td>
                     <td className="px-[20px] py-[14px]">{libelle(c.objective)}</td>
                     <td className="px-[20px] py-[14px] tabular-nums">{c._count?.variants ?? 0}</td>
                     <td className="px-[20px] py-[14px]">
-                      <span className="inline-flex h-[24px] px-[10px] rounded-full bg-[#f1eff2] text-[12.5px] items-center">{libelle(c.status)}</span>
+                      <span className="inline-flex h-[24px] px-[10px] rounded-full oz-soft text-[12.5px] items-center">{libelle(c.status)}</span>
                     </td>
                     <td className="px-[20px] py-[14px]">
                       <div className="flex justify-end gap-[8px]">
@@ -132,7 +131,7 @@ export const AdsComponent = () => {
                           type="button"
                           aria-expanded={openId === c.id}
                           onClick={() => setOpenId(openId === c.id ? null : c.id)}
-                          className="h-[32px] px-[12px] rounded-[8px] border border-[#dcd9dd] text-[13px] hover:border-[#a9a4ab]"
+                          className="h-[32px] px-[12px] rounded-[8px] border oz-line text-[13px] hover:border-[color:var(--oz-line2)]"
                         >
                           {openId === c.id ? 'Hide variants' : 'Open'}
                         </button>
@@ -140,7 +139,7 @@ export const AdsComponent = () => {
                           type="button"
                           aria-label={`Delete ${c.name}`}
                           onClick={() => supprimer(c.id)}
-                          className="h-[32px] w-[32px] rounded-[8px] border border-[#dcd9dd] flex items-center justify-center text-[#6b6670] hover:text-[#c62828] hover:border-[#e5b3b3]"
+                          className="h-[32px] w-[32px] rounded-[8px] border oz-line flex items-center justify-center oz-muted hover:text-[#c62828] hover:border-[color:var(--oz-line2)]"
                         >
                           {I.close(14)}
                         </button>
@@ -149,13 +148,13 @@ export const AdsComponent = () => {
                   </tr>
                   {openId === c.id && (
                     <tr>
-                      <td colSpan={5} className="px-[20px] pb-[20px] pt-[4px] bg-[#fbfafb]">
+                      <td colSpan={5} className="px-[20px] pb-[20px] pt-[4px] oz-soft">
                         {!open?.variants ? (
-                          <p className="text-[14px] text-[#6b6670] py-[10px]">Loading the variants…</p>
+                          <p className="text-[14px] oz-muted py-[10px]">Loading the variants…</p>
                         ) : (
                           <>
                             <div className="flex justify-end py-[8px]">
-                              <button type="button" onClick={() => regenerer(c.id)} className="h-[30px] px-[12px] rounded-[8px] border border-[#dcd9dd] text-[12.5px] bg-white hover:border-[#a9a4ab]">
+                              <button type="button" onClick={() => regenerer(c.id)} className="h-[30px] px-[12px] rounded-[8px] border oz-line text-[12.5px] oz-card hover:border-[color:var(--oz-line2)]">
                                 Write the variants again
                               </button>
                             </div>
@@ -163,20 +162,20 @@ export const AdsComponent = () => {
                               {open.variants.map((v: any) => (
                                 <article
                                   key={v.id}
-                                  className="bg-white rounded-[10px] border border-[#eceaec] border-s-[3px] p-[14px] flex flex-col gap-[6px]"
+                                  className="oz-card rounded-[10px] border oz-line border-s-[3px] p-[14px] flex flex-col gap-[6px]"
                                   style={{ borderInlineStartColor: couleurReseau(v.platform) }}
                                 >
                                   <div className="flex items-center gap-[8px] flex-wrap">
                                     <NetworkIcon identifier={v.platform} size={15} />
-                                    <span className="text-[12px] text-[#5f5b62]">
+                                    <span className="text-[12px] oz-muted">
                                       {libelle(v.angle)} · {libelle(v.stage)}
                                     </span>
-                                    <span className="ms-auto text-[12px] tabular-nums text-[#5f5b62]">{v.score}/100</span>
+                                    <span className="ms-auto text-[12px] tabular-nums oz-muted">{v.score}/100</span>
                                   </div>
-                                  <h4 className="text-[14.5px] font-[700] text-[#1d1d1f]">{v.headline}</h4>
-                                  <p className="text-[13.5px] text-[#3a363c] whitespace-pre-wrap leading-[1.55]">{v.primary}</p>
-                                  {v.cta ? <p className="text-[12.5px] font-[600] text-[#141414]">{v.cta}</p> : null}
-                                  {list(v.hashtags).length ? <p className="text-[12px] text-[#6b6670]">{list(v.hashtags).map((h) => `#${h}`).join(' ')}</p> : null}
+                                  <h4 className="text-[14.5px] font-[700] oz-ink">{v.headline}</h4>
+                                  <p className="text-[13.5px] oz-ink2 whitespace-pre-wrap leading-[1.55]">{v.primary}</p>
+                                  {v.cta ? <p className="text-[12.5px] font-[600] oz-ink">{v.cta}</p> : null}
+                                  {list(v.hashtags).length ? <p className="text-[12px] oz-muted">{list(v.hashtags).map((h) => `#${h}`).join(' ')}</p> : null}
                                 </article>
                               ))}
                             </div>
@@ -211,13 +210,13 @@ export const AdsComponent = () => {
 
 const Champ: FC<{ label: string; children: React.ReactNode; aide?: string }> = ({ label, children, aide }) => (
   <label className="flex flex-col gap-[6px] flex-1 min-w-0">
-    <span className="text-[12.5px] text-[#1d1d1f]">{label}</span>
+    <span className="text-[12.5px] oz-ink">{label}</span>
     {children}
-    {aide && <span className="text-[11.5px] text-[#6b6670]">{aide}</span>}
+    {aide && <span className="text-[11.5px] oz-muted">{aide}</span>}
   </label>
 );
-const champ = 'h-[38px] rounded-[6px] border border-[#2f2b31] px-[10px] text-[13px] outline-none focus:ring-2 focus:ring-[#141414]/20 bg-white';
-const zone = 'min-h-[84px] rounded-[6px] border border-[#2f2b31] px-[10px] py-[8px] text-[13px] outline-none focus:ring-2 focus:ring-[#141414]/20 resize-y bg-white';
+const champ = 'oz-field';
+const zone = 'oz-field min-h-[84px]';
 
 const CreerCampagne: FC<{
   options: any;
@@ -292,29 +291,29 @@ const CreerCampagne: FC<{
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-[24px]" role="dialog" aria-label="Create campaign">
-      <div className="absolute inset-0 bg-[rgba(20,20,20,0.88)]" onClick={onClose} />
-      <div className="relative w-full max-w-[860px] max-h-[92vh] flex flex-col bg-white rounded-[14px] shadow-[0_30px_80px_rgba(0,0,0,0.35)]">
+      <div className="absolute inset-0 bg-[rgba(10,10,12,0.55)]" onClick={onClose} />
+      <div className="relative w-full max-w-[860px] max-h-[92vh] flex flex-col oz-card rounded-[14px] shadow-[0_30px_80px_rgba(0,0,0,0.35)]">
         <button
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="absolute -top-[16px] -end-[16px] w-[40px] h-[40px] rounded-full bg-[#141414] border-[2px] border-white text-white flex items-center justify-center"
+          className="absolute -top-[16px] -end-[16px] w-[40px] h-[40px] rounded-full oz-inv border-[2px] border-white text-white flex items-center justify-center"
         >
           {I.close(18)}
         </button>
-        <div className="px-[24px] pt-[18px] pb-[12px] flex items-center gap-[16px] border-b border-[#d9d6da] mx-[10px]">
-          <h2 className="text-[14px] text-[#1d1d1f] flex-1">Create campaign</h2>
+        <div className="px-[24px] pt-[18px] pb-[12px] flex items-center gap-[16px] border-b oz-line mx-[10px]">
+          <h2 className="text-[14px] oz-ink flex-1">Create campaign</h2>
           <ol className="flex items-center gap-[6px] text-[10px] uppercase tracking-[0.04em]">
             {ETAPES.map((e, i) => (
               <li key={e} className="flex items-center gap-[6px]">
                 <button
                   type="button"
                   onClick={() => (i < etape || !manque(etape) ? setEtape(i) : toaster.show(manque(etape), 'warning'))}
-                  className={clsx(i === etape ? 'text-[#1d1d1f] font-[600]' : i < etape ? 'text-[#5f5b62]' : 'text-[#77727a]')}
+                  className={clsx(i === etape ? 'oz-ink font-[600]' : i < etape ? 'oz-muted' : 'oz-faint')}
                 >
                   {e}
                 </button>
-                {i < ETAPES.length - 1 && <span className="text-[#77727a]">&gt;</span>}
+                {i < ETAPES.length - 1 && <span className="oz-faint">&gt;</span>}
               </li>
             ))}
           </ol>
@@ -332,13 +331,13 @@ const CreerCampagne: FC<{
                     <button
                       type="button"
                       onClick={() => setObjectifOuvert(!objectifOuvert)}
-                      className="w-full h-[38px] rounded-[6px] bg-[#141414] text-white px-[10px] text-[13px] flex items-center justify-between"
+                      className="w-full h-[38px] rounded-[10px] oz-inv px-[12px] text-[13px] flex items-center justify-between"
                     >
                       {brief.objective ? libelle(brief.objective) : 'Select an objective'}
                       <span className={clsx('transition-transform', !objectifOuvert && 'rotate-180')}>{I.down(15)}</span>
                     </button>
                     {objectifOuvert && (
-                      <div className="absolute top-[calc(100%+4px)] start-0 end-0 z-[5] bg-white rounded-[6px] shadow-[0_10px_30px_rgba(20,20,20,0.2)] py-[4px]">
+                      <div className="absolute top-[calc(100%+4px)] start-0 end-0 z-[5] oz-card rounded-[6px] shadow-[0_10px_30px_rgba(20,20,20,0.2)] py-[4px]">
                         {objectifs.map((o) => (
                           <button
                             key={o}
@@ -347,7 +346,7 @@ const CreerCampagne: FC<{
                               setBrief({ ...brief, objective: o });
                               setObjectifOuvert(false);
                             }}
-                            className={clsx('w-full text-start px-[16px] py-[8px] text-[12.5px] hover:bg-[#eef3ee]', brief.objective === o && 'bg-[#eef3ee] font-[600]')}
+                            className={clsx('w-full text-start px-[16px] py-[8px] text-[12.5px] hover:oz-soft', brief.objective === o && 'oz-soft font-[600]')}
                           >
                             {libelle(o)}
                           </button>
@@ -358,8 +357,8 @@ const CreerCampagne: FC<{
                 </Champ>
               </div>
               <div>
-                <div className="text-[14px] text-[#1d1d1f]">Networks</div>
-                <div className="text-[12px] text-[#3a363c] mt-[4px]">
+                <div className="text-[14px] oz-ink">Networks</div>
+                <div className="text-[12px] oz-ink2 mt-[4px]">
                   {connectes ? 'Choose the networks to write ads for (your connected accounts).' : 'Choose the networks to write ads for.'}
                 </div>
               </div>
@@ -367,8 +366,8 @@ const CreerCampagne: FC<{
                 {reseaux.map((r) => {
                   const on = brief.platforms.includes(r);
                   return (
-                    <div key={r} className={clsx('rounded-[12px] border overflow-hidden transition-colors', on ? 'border-[#2f2b31]' : 'border-[#cfcbd0]')}>
-                      <div className="h-[44px] flex items-center justify-center gap-[8px] text-[15px] text-[#1d1d1f] border-b border-inherit">
+                    <div key={r} className={clsx('rounded-[12px] border overflow-hidden transition-colors', on ? 'border-[color:var(--oz-line2)]' : 'oz-line')}>
+                      <div className="h-[44px] flex items-center justify-center gap-[8px] text-[15px] oz-ink border-b border-inherit">
                         <NetworkIcon identifier={r} size={17} /> {nomReseau(r)}
                       </div>
                       <div className="h-[40px] flex items-center justify-between px-[14px] text-[12.5px]">
@@ -399,8 +398,8 @@ const CreerCampagne: FC<{
           {etape === 2 && (
             <>
               <div>
-                <div className="text-[14px] text-[#1d1d1f]">Angles</div>
-                <div className="text-[12px] text-[#3a363c] mt-[4px]">Each angle is a different argument. Leave all off to test every angle.</div>
+                <div className="text-[14px] oz-ink">Angles</div>
+                <div className="text-[12px] oz-ink2 mt-[4px]">Each angle is a different argument. Leave all off to test every angle.</div>
                 <div className="flex flex-wrap gap-[8px] mt-[10px]">
                   {angles.map(([k, v]) => (
                     <button
@@ -408,7 +407,7 @@ const CreerCampagne: FC<{
                       type="button"
                       title={typeof v === 'string' ? v : v?.description || ''}
                       onClick={() => basculer('angles', k)}
-                      className={clsx('h-[32px] px-[12px] rounded-full border text-[12.5px]', brief.angles.includes(k) ? 'bg-[#141414] text-white border-[#141414]' : 'border-[#cfcbd0] hover:border-[#2f2b31]')}
+                      className={clsx('h-[32px] px-[12px] rounded-full border text-[12.5px]', brief.angles.includes(k) ? 'oz-inv border-[color:var(--oz-inv)]' : 'oz-line hover:border-[color:var(--oz-line2)]')}
                     >
                       {libelle(k)}
                     </button>
@@ -416,8 +415,8 @@ const CreerCampagne: FC<{
                 </div>
               </div>
               <div>
-                <div className="text-[14px] text-[#1d1d1f]">Funnel stages</div>
-                <div className="text-[12px] text-[#3a363c] mt-[4px]">From people who never heard of you to people ready to buy. Leave all off for every stage.</div>
+                <div className="text-[14px] oz-ink">Funnel stages</div>
+                <div className="text-[12px] oz-ink2 mt-[4px]">From people who never heard of you to people ready to buy. Leave all off for every stage.</div>
                 <div className="flex flex-wrap gap-[8px] mt-[10px]">
                   {stades.map(([k, v]) => (
                     <button
@@ -425,7 +424,7 @@ const CreerCampagne: FC<{
                       type="button"
                       title={typeof v === 'string' ? v : v?.description || ''}
                       onClick={() => basculer('stages', k)}
-                      className={clsx('h-[32px] px-[12px] rounded-full border text-[12.5px]', brief.stages.includes(k) ? 'bg-[#141414] text-white border-[#141414]' : 'border-[#cfcbd0] hover:border-[#2f2b31]')}
+                      className={clsx('h-[32px] px-[12px] rounded-full border text-[12.5px]', brief.stages.includes(k) ? 'oz-inv border-[color:var(--oz-inv)]' : 'oz-line hover:border-[color:var(--oz-line2)]')}
                     >
                       {libelle(k)}
                     </button>
@@ -437,11 +436,11 @@ const CreerCampagne: FC<{
 
           {etape === 3 && (
             <dl className="grid grid-cols-[160px_1fr] gap-x-[18px] gap-y-[12px] text-[13.5px]">
-              <dt className="text-[#5f5b62]">Campaign</dt>
-              <dd className="text-[#1d1d1f] font-[600]">{brief.name}</dd>
-              <dt className="text-[#5f5b62]">Objective</dt>
+              <dt className="oz-muted">Campaign</dt>
+              <dd className="oz-ink font-[600]">{brief.name}</dd>
+              <dt className="oz-muted">Objective</dt>
               <dd>{libelle(brief.objective)}</dd>
-              <dt className="text-[#5f5b62]">Networks</dt>
+              <dt className="oz-muted">Networks</dt>
               <dd className="flex flex-wrap gap-[10px]">
                 {brief.platforms.map((p) => (
                   <span key={p} className="inline-flex items-center gap-[5px]">
@@ -449,23 +448,23 @@ const CreerCampagne: FC<{
                   </span>
                 ))}
               </dd>
-              <dt className="text-[#5f5b62]">What you sell</dt>
+              <dt className="oz-muted">What you sell</dt>
               <dd className="whitespace-pre-wrap">{brief.product || '—'}</dd>
-              <dt className="text-[#5f5b62]">Who it is for</dt>
+              <dt className="oz-muted">Who it is for</dt>
               <dd className="whitespace-pre-wrap">{brief.audience || '—'}</dd>
-              <dt className="text-[#5f5b62]">Offer</dt>
+              <dt className="oz-muted">Offer</dt>
               <dd className="whitespace-pre-wrap">{brief.offer || '—'}</dd>
-              <dt className="text-[#5f5b62]">Angles</dt>
+              <dt className="oz-muted">Angles</dt>
               <dd>{brief.angles.length ? brief.angles.map(libelle).join(', ') : 'All'}</dd>
-              <dt className="text-[#5f5b62]">Stages</dt>
+              <dt className="oz-muted">Stages</dt>
               <dd>{brief.stages.length ? brief.stages.map(libelle).join(', ') : 'All'}</dd>
             </dl>
           )}
         </div>
 
-        <div className="px-[24px] py-[14px] border-t border-[#efedf0] flex items-center gap-[10px]">
+        <div className="px-[24px] py-[14px] border-t oz-line flex items-center gap-[10px]">
           {etape > 0 && (
-            <button type="button" onClick={() => setEtape(etape - 1)} className="h-[38px] px-[16px] rounded-[8px] border border-[#dcd9dd] text-[14px] hover:border-[#a9a4ab]">
+            <button type="button" onClick={() => setEtape(etape - 1)} className="h-[38px] px-[16px] rounded-[8px] border oz-line text-[14px] hover:border-[color:var(--oz-line2)]">
               Back
             </button>
           )}

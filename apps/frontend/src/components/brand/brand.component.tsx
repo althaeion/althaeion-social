@@ -186,7 +186,7 @@ export const BrandComponent = () => {
             const single = (options?.singleSelect || []).includes(group);
             return (
               <div key={group} className="flex flex-col gap-[10px]">
-                <div className="text-[13px] font-[500] text-black/60 capitalize">
+                <div className="text-[13px] font-[500] oz-muted capitalize">
                   {group} {single ? '· one' : ''}
                 </div>
                 <div className="flex flex-wrap gap-[8px]">
@@ -199,7 +199,7 @@ export const BrandComponent = () => {
               </div>
             );
           })}
-          {!Object.keys(options?.groups || {}).length && <p className="text-[14px] text-black/60">Loading the voice options…</p>}
+          {!Object.keys(options?.groups || {}).length && <p className="text-[14px] oz-muted">Loading the voice options…</p>}
         </div>
       </ActionSection>
 
@@ -230,10 +230,10 @@ export const BrandComponent = () => {
           <div className="flex flex-col gap-[16px]">
             <div className="flex items-baseline gap-[8px]">
               <span className="text-[32px] font-[600] tabular-nums leading-none">{usage.total}</span>
-              <span className="text-[14px] text-black/60">credits</span>
+              <span className="text-[14px] oz-muted">credits</span>
             </div>
             {(usage.breakdown || []).length ? (
-              <div className="-mx-[24px] -mb-[24px] border-t border-black/10">
+              <div className="-mx-[24px] -mb-[24px] border-t oz-line">
                 <Table head={['Feature', 'Calls', 'Credits']}>
                   {(usage.breakdown || []).map((row: any, i: number) => (
                     <tr key={i}>
@@ -245,7 +245,7 @@ export const BrandComponent = () => {
                 </Table>
               </div>
             ) : (
-              <p className="text-[14px] text-black/60">Nothing spent yet.</p>
+              <p className="text-[14px] oz-muted">Nothing spent yet.</p>
             )}
           </div>
         </ActionSection>

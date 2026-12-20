@@ -130,8 +130,8 @@ export const AutomationsComponent = () => {
                   <Td>
                     <Badge tone={TON[automation.status] || 'neutral'}>{libelle(automation.status)}</Badge>
                   </Td>
-                  <Td className="text-black/70">{automation.triggerType.replace(/_/g, ' ').toLowerCase()}</Td>
-                  <Td className="text-black/70 tabular-nums">{automation.nextRunAt ? new Date(automation.nextRunAt).toLocaleString() : '—'}</Td>
+                  <Td className="oz-ink2">{automation.triggerType.replace(/_/g, ' ').toLowerCase()}</Td>
+                  <Td className="oz-ink2 tabular-nums">{automation.nextRunAt ? new Date(automation.nextRunAt).toLocaleString() : '—'}</Td>
                   <Td>
                     <div className="flex justify-end gap-[6px]">
                       <Btn small variant="secondary" disabled={busy === automation.id + 'run'} onClick={() => act(automation.id, 'run')}>
@@ -157,28 +157,28 @@ export const AutomationsComponent = () => {
                 </tr>
                 {editId === automation.id && (
                   <tr>
-                    <td colSpan={5} className="px-[24px] pb-[24px] bg-black/[0.015]">
+                    <td colSpan={5} className="px-[24px] pb-[24px] oz-soft">
                       <AutomationBuilder automation={automation} onSaved={() => mutate()} />
                     </td>
                   </tr>
                 )}
                 {openId === automation.id && (
                   <tr>
-                    <td colSpan={5} className="px-[24px] py-[16px] bg-black/[0.015]">
+                    <td colSpan={5} className="px-[24px] py-[16px] oz-soft">
                       {!(runs || []).length ? (
-                        <p className="text-[14px] text-black/60">It has not run yet.</p>
+                        <p className="text-[14px] oz-muted">It has not run yet.</p>
                       ) : (
                         <div className="flex flex-col gap-[8px]">
                           {(runs || []).map((run: any) => (
-                            <div key={run.id} className="bg-white border border-black/10 rounded-[6px] px-[16px] py-[12px] flex flex-col gap-[8px]">
+                            <div key={run.id} className="oz-card border oz-line rounded-[6px] px-[16px] py-[12px] flex flex-col gap-[8px]">
                               <div className="flex items-center justify-between gap-[12px]">
                                 <Badge tone={TON[run.status] || 'neutral'}>{libelle(run.status)}</Badge>
-                                <span className="text-[13px] text-black/60 tabular-nums">{new Date(run.createdAt).toLocaleString()}</span>
+                                <span className="text-[13px] oz-muted tabular-nums">{new Date(run.createdAt).toLocaleString()}</span>
                               </div>
                               {run.error ? <p className="text-[13px] text-red-700">{run.error}</p> : null}
                               <ol className="flex flex-col gap-[4px]">
                                 {(run.nodeRuns || []).map((node: any) => (
-                                  <li key={node.id} className="flex items-center gap-[8px] text-[13px] text-black/70">
+                                  <li key={node.id} className="flex items-center gap-[8px] text-[13px] oz-ink2">
                                     <span
                                       aria-hidden="true"
                                       className={clsx(
@@ -187,7 +187,7 @@ export const AutomationsComponent = () => {
                                       )}
                                     />
                                     <span className="font-[500]">{node.type.charAt(0) + node.type.slice(1).toLowerCase()}</span>
-                                    <span className="text-black/50">{libelle(node.status || '')}</span>
+                                    <span className="oz-muted">{libelle(node.status || '')}</span>
                                     {node.error ? <span className="text-red-700">{node.error}</span> : null}
                                   </li>
                                 ))}

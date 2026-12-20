@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { orderBy } from 'lodash';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
+import { PageHeader, Pills } from '@gitroom/frontend/components/orbelo/theme';
 import {
   Card,
   compact,
@@ -106,19 +107,31 @@ export const MetricoolAnalytics: FC = () => {
   const compteChoisi = (comptes || []).find((c: any) => c.id === choix);
 
   if (isLoading) {
-    return <div className="flex-1 flex items-center justify-center text-[14px] text-[#6b6670]">Loading…</div>;
+    return <div className="flex-1 flex items-center justify-center text-[14px] oz-muted">Loading…</div>;
   }
 
   return (
-    <div className="flex-1 flex min-w-0" data-testid="analytics-page" data-oa-skip="">
-      <aside className="w-[240px] shrink-0 px-[18px] py-[22px] flex flex-col gap-[6px] border-e border-[#efedf0]" aria-label="Accounts">
+    <div className="flex-1 flex flex-col min-w-0 oz-ink" data-testid="analytics-page" data-oa-skip="">
+      <PageHeader
+        title={choix === 'summary' ? 'Analytics' : compteChoisi?.name || 'Analytics'}
+        description="Impressions, reach and engagement of every connected account, as the networks report them. Pick an account on the left to see all its figures."
+        actions={
+          <Pills
+            items={PERIODES.map((p) => ({ key: String(p.key), label: p.label.replace('Last ', '') }))}
+            value={String(periode)}
+            onChange={(k) => setPeriode(Number(k))}
+          />
+        }
+      />
+      <div className="flex gap-[14px] items-start min-w-0">
+      <aside className="w-[240px] shrink-0 oz-card rounded-[18px] p-[10px] flex flex-col gap-[2px] sticky top-[14px]" aria-label="Accounts">
         <button
           type="button"
           onClick={() => setChoix('summary')}
           aria-current={choix === 'summary' ? 'page' : undefined}
           className={clsx(
-            'h-[44px] rounded-[8px] px-[14px] flex items-center gap-[12px] text-[16px] transition-colors',
-            choix === 'summary' ? 'bg-[#141414] text-white font-[600]' : 'text-[#1d1d1f] hover:bg-[#f5f3f5]'
+            'h-[40px] rounded-[10px] px-[12px] flex items-center gap-[10px] text-[13px] transition-colors',
+            choix === 'summary' ? 'oz-inv font-[600]' : 'oz-ink oz-hover'
           )}
         >
           {I.planning(19)}
@@ -131,12 +144,12 @@ export const MetricoolAnalytics: FC = () => {
             onClick={() => setChoix(c.id)}
             aria-current={choix === c.id ? 'page' : undefined}
             className={clsx(
-              'h-[52px] rounded-[8px] px-[14px] flex items-center gap-[14px] text-[15.5px] text-start transition-colors',
-              choix === c.id ? 'bg-[#141414] text-white font-[600]' : 'text-[#1d1d1f] hover:bg-[#f5f3f5]',
+              'h-[46px] rounded-[10px] px-[10px] flex items-center gap-[10px] text-[13px] text-start transition-colors',
+              choix === c.id ? 'oz-inv font-[600]' : 'oz-ink oz-hover',
               c.disabled && 'opacity-50'
             )}
           >
-            <NetworkIcon identifier={c.identifier} size={26} className="rounded-full" />
+            <NetworkIcon identifier={c.identifier} size={22} className="rounded-full" />
             <span className="flex-1 min-w-0">
               <span className="block truncate">{c.name}</span>
               {(c.refreshNeeded || c.inBetweenSteps) && <span className="block text-[11.5px] text-[#c62828] font-[500]">Reconnect needed</span>}
@@ -144,36 +157,14 @@ export const MetricoolAnalytics: FC = () => {
           </button>
         ))}
         {!comptes?.length && (
-          <div className="text-[13.5px] text-[#5f5b62] leading-[1.5] px-[6px] pt-[10px]">
+          <div className="text-[12px] oz-muted leading-[1.5] px-[8px] py-[8px]">
             Analytics need a connected Instagram, Facebook, LinkedIn page, YouTube, TikTok, Threads, Pinterest, X or Google Business account.
           </div>
         )}
       </aside>
 
-      <section className="flex-1 min-w-0 px-[28px] py-[22px] flex flex-col gap-[18px] overflow-y-auto">
-        <div className="flex items-center gap-[12px]">
-          <h1 className="text-[20px] font-[600] text-[#1d1d1f] flex-1">
-            {choix === 'summary' ? 'Summary' : compteChoisi?.name || ''}
-          </h1>
-          <Dropdown
-            align="end"
-            width={200}
-            trigger={(open) => (
-              <button type="button" className="h-[38px] min-w-[170px] px-[14px] rounded-[8px] border border-[#dcd9dd] bg-white flex items-center justify-between gap-[10px] text-[14.5px]">
-                {PERIODES.find((p) => p.key === periode)?.label}
-                <span className={clsx('transition-transform', open && 'rotate-180')}>{I.down(16)}</span>
-              </button>
-            )}
-          >
-            {(close) =>
-              PERIODES.map((p) => (
-                <MenuRow key={p.key} active={p.key === periode} onClick={() => (setPeriode(p.key), close())}>
-                  {p.label}
-                </MenuRow>
-              ))
-            }
-          </Dropdown>
-        </div>
+      <section className="flex-1 min-w-0 flex flex-col gap-[14px]">
+
 
         {!comptes?.length ? (
           <Card>
@@ -182,7 +173,7 @@ export const MetricoolAnalytics: FC = () => {
               title="No account to measure yet"
               text="Connect a channel in Planning (⋮ › Add channel). Its impressions, followers and engagement appear here as soon as the network shares them."
               action={
-                <Link href="/launches" className="mt-[6px] h-[38px] px-[16px] rounded-[8px] bg-[#141414] text-white text-[14.5px] flex items-center">
+                <Link href="/launches" className="mt-[6px] oz-btn">
                   Go to Planning
                 </Link>
               }
@@ -194,6 +185,7 @@ export const MetricoolAnalytics: FC = () => {
           <UnCompte compte={compteChoisi} lire={lire} periode={periode} />
         ) : null}
       </section>
+      </div>
     </div>
   );
 };
@@ -202,7 +194,7 @@ const Resume: FC<{ donnees?: { compte: any; erreur: boolean; liste: Metrique[] }
   donnees,
   chargement,
 }) => {
-  if (chargement || !donnees) return <div className="py-[60px] text-center text-[14px] text-[#6b6670]">Reading the networks…</div>;
+  if (chargement || !donnees) return <div className="py-[60px] text-center text-[14px] oz-muted">Reading the networks…</div>;
 
   const lignes = donnees.map((d, i) => {
     const m = principale(d.liste);
@@ -225,11 +217,11 @@ const Resume: FC<{ donnees?: { compte: any; erreur: boolean; liste: Metrique[] }
   return (
     <div className="flex flex-col gap-[16px]">
       <div className="flex">
-        <div className="rounded-[14px] border border-[#e4e1e5] bg-[#f7f6f8] px-[14px] py-[10px] flex flex-col gap-[6px]">
-          <span className="text-[11.5px] text-[#3a363c]">{toutesImpressions ? 'Impressions' : 'Impressions, views and reach'}</span>
+        <div className="rounded-[14px] border oz-line oz-soft px-[14px] py-[10px] flex flex-col gap-[6px]">
+          <span className="text-[11.5px] oz-ink2">{toutesImpressions ? 'Impressions' : 'Impressions, views and reach'}</span>
           <span className="flex items-center gap-[18px]">
             <SegmentBar parts={lignes.map((l) => ({ name: l.compte.name, value: l.total, color: l.couleur }))} />
-            <span className="text-[19px] text-[#1d1d1f] tabular-nums flex items-center gap-[6px]">
+            <span className="text-[19px] oz-ink tabular-nums flex items-center gap-[6px]">
               {compact(total)}
             </span>
           </span>
@@ -250,7 +242,7 @@ const Resume: FC<{ donnees?: { compte: any; erreur: boolean; liste: Metrique[] }
       <Card className="px-[18px] pt-[18px] pb-[10px]">
         <LineChart series={series} height={280} />
       </Card>
-      <p className="text-[12.5px] text-[#6b6670]">
+      <p className="text-[12.5px] oz-muted">
         Each account shows the main reach figure its network shares (impressions when available, otherwise views or reach).
       </p>
     </div>
@@ -277,7 +269,7 @@ const UnCompte: FC<{ compte: any; lire: (id: string) => Promise<{ erreur: boolea
       </Card>
     );
   }
-  if (isLoading || !data) return <div className="py-[60px] text-center text-[14px] text-[#6b6670]">Reading {nomReseau(compte.identifier)}…</div>;
+  if (isLoading || !data) return <div className="py-[60px] text-center text-[14px] oz-muted">Reading {nomReseau(compte.identifier)}…</div>;
   if (data.erreur || !data.liste.length)
     return (
       <Card>
@@ -306,10 +298,10 @@ const UnCompte: FC<{ compte: any; lire: (id: string) => Promise<{ erreur: boolea
         ))}
       </div>
       <Card className="px-[18px] pt-[18px] pb-[10px]">
-        <div className="flex items-center gap-[10px] mb-[8px] text-[14px] text-[#3a363c]">
+        <div className="flex items-center gap-[10px] mb-[8px] text-[14px] oz-ink2">
           <span className="w-[10px] h-[10px] rounded-full" style={{ background: couleur }} />
           {m.label}
-          <span className="ms-auto flex items-center gap-[4px] tabular-nums text-[#1d1d1f]">
+          <span className="ms-auto flex items-center gap-[4px] tabular-nums oz-ink">
             {compact(somme(m))}
             <Tendance change={m.percentageChange} />
           </span>
