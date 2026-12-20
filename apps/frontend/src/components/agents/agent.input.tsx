@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useCopilotContext, useCopilotReadable } from '@copilotkit/react-core';
 import AutoResizingTextarea from '@gitroom/frontend/components/agents/agent.textarea';
 import { useChatContext } from '@copilotkit/react-ui';
@@ -35,6 +35,17 @@ export const Input = ({
   };
 
   const [text, setText] = useState('');
+  // ALTHAEION (20/12) : une suggestion de l accueil remplit le champ
+  useEffect(() => {
+    const f = (e: Event) => {
+      const v = String((e as CustomEvent).detail || '');
+      setText(v);
+      onChange(v);
+      setTimeout(() => textareaRef.current?.focus(), 0);
+    };
+    window.addEventListener('agent-suggestion', f);
+    return () => window.removeEventListener('agent-suggestion', f);
+  }, [onChange]);
   const send = () => {
     if (inProgress) return;
     onSend(text);

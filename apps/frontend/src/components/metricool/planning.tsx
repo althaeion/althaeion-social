@@ -89,7 +89,7 @@ const PostCard: FC<{
       }}
       title={texte(post.content).slice(0, 300)}
       className={clsx(
-        'bg-white rounded-[6px] shadow-[0_2px_8px_rgba(43,27,38,0.12)] border border-[#eceaec] border-s-[3px] text-start cursor-pointer hover:shadow-[0_6px_18px_rgba(43,27,38,0.18)] transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-[#2b1b26]',
+        'bg-white rounded-[6px] shadow-[0_2px_8px_rgba(20,20,20,0.12)] border border-[#eceaec] border-s-[3px] text-start cursor-pointer hover:shadow-[0_6px_18px_rgba(20,20,20,0.18)] transition-shadow outline-none focus-visible:ring-2 focus-visible:ring-[#141414]',
         compact ? 'px-[7px] py-[5px]' : 'px-[9px] py-[7px]'
       )}
       style={{ borderInlineStartColor: couleurReseau(id) }}
@@ -255,7 +255,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
             <Dropdown
               width={260}
               trigger={() => (
-                <button type="button" aria-label="Filter" className={clsx('w-[40px] h-[36px] flex items-center justify-center relative', filtresActifs && 'text-[#2b1b26]')}>
+                <button type="button" aria-label="Filter" className={clsx('w-[40px] h-[36px] flex items-center justify-center relative', filtresActifs && 'text-[#141414]')}>
                   {I.filter(18)}
                   {!!filtresActifs && <span className="absolute top-[6px] end-[6px] w-[7px] h-[7px] rounded-full bg-[#f27ccf]" />}
                 </button>
@@ -372,7 +372,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
                   type="button"
                   className={clsx(
                     'h-[38px] min-w-[170px] px-[14px] rounded-[8px] border bg-white flex items-center justify-between gap-[10px] text-[15px]',
-                    meilleur ? 'border-[#2b1b26]' : 'border-[#dcd9dd]'
+                    meilleur ? 'border-[#141414]' : 'border-[#dcd9dd]'
                   )}
                 >
                   <span className="truncate">
@@ -465,7 +465,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
                 onClick={() => calendar.setListState(s)}
                 className={clsx(
                   'h-[32px] px-[14px] rounded-full text-[13.5px] border transition-colors',
-                  calendar.listState === s ? 'bg-[#2b1b26] text-white border-[#2b1b26]' : 'bg-white text-[#2f2b31] border-[#dcd9dd] hover:border-[#a9a4ab]'
+                  calendar.listState === s ? 'bg-[#141414] text-white border-[#141414]' : 'bg-white text-[#2f2b31] border-[#dcd9dd] hover:border-[#a9a4ab]'
                 )}
               >
                 {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -482,8 +482,8 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
 
       {canaux && (
         <div className="fixed inset-0 z-[60] flex justify-end" role="dialog" aria-label="Channels">
-          <div className="absolute inset-0 bg-[rgba(29,19,26,0.35)]" onClick={() => setCanaux(false)} />
-          <div className="relative w-[340px] max-w-[92vw] h-full bg-white shadow-[-12px_0_40px_rgba(43,27,38,0.2)] flex flex-col">
+          <div className="absolute inset-0 bg-[rgba(0,0,0,0.35)]" onClick={() => setCanaux(false)} />
+          <div className="relative w-[340px] max-w-[92vw] h-full bg-white shadow-[-12px_0_40px_rgba(20,20,20,0.2)] flex flex-col">
             <div className="flex items-center px-[20px] h-[60px] border-b border-[#eee]">
               <div className="flex-1 text-[17px] font-[600]">Channels</div>
               <button type="button" aria-label="Close" onClick={() => setCanaux(false)} className="w-[34px] h-[34px] rounded-full flex items-center justify-center hover:bg-[#f4f1f3]">
@@ -556,7 +556,7 @@ const GrilleJours: FC<{
                   key={cle}
                   className={clsx('relative p-[5px] flex flex-col gap-[5px] group/case', !passe && 'cursor-pointer')}
                   style={{
-                    background: cible === cle ? '#efe3ea' : conseille && !j.isSame(aujourdhui, 'day') ? MEILLEUR : fond(j),
+                    background: cible === cle ? '#ececee' : conseille && !j.isSame(aujourdhui, 'day') ? MEILLEUR : fond(j),
                   }}
                   onClick={() => !passe && onCreate(quand.isBefore(aujourdhui) ? aujourdhui.add(10, 'minute') : quand)}
                   onDragOver={(e) => {
@@ -595,7 +595,7 @@ const GrilleJours: FC<{
                     />
                   ))}
                   {!passe && !liste.length && (
-                    <span className="m-auto opacity-0 group-hover/case:opacity-100 text-[#6b5a66] transition-opacity">{I.plus(16)}</span>
+                    <span className="m-auto opacity-0 group-hover/case:opacity-100 text-[#6b6670] transition-opacity">{I.plus(16)}</span>
                   )}
                 </div>
               );
@@ -659,7 +659,7 @@ const GrilleMois: FC<{
                 if (id && p && !passe) onMove(id, j.hour(datePost(p).hour()).minute(datePost(p).minute()));
               }}
             >
-              <div className={clsx('text-[13px] tabular-nums', auj ? 'font-[700] text-[#2b1b26]' : 'text-[#3a363c]')}>{j.format('D')}</div>
+              <div className={clsx('text-[13px] tabular-nums', auj ? 'font-[700] text-[#141414]' : 'text-[#3a363c]')}>{j.format('D')}</div>
               {liste.slice(0, 3).map((p) => (
                 <PostCard
                   key={p.id + (p.actualDate || '')}
@@ -682,7 +682,7 @@ const GrilleMois: FC<{
                     e.stopPropagation();
                     onDay(j);
                   }}
-                  className="text-[11.5px] text-[#2b1b26] font-[600] text-start hover:underline"
+                  className="text-[11.5px] text-[#141414] font-[600] text-start hover:underline"
                 >
                   +{liste.length - 3} more
                 </button>

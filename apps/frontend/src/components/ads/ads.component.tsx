@@ -175,7 +175,7 @@ export const AdsComponent = () => {
                                   </div>
                                   <h4 className="text-[14.5px] font-[700] text-[#1d1d1f]">{v.headline}</h4>
                                   <p className="text-[13.5px] text-[#3a363c] whitespace-pre-wrap leading-[1.55]">{v.primary}</p>
-                                  {v.cta ? <p className="text-[12.5px] font-[600] text-[#2b1b26]">{v.cta}</p> : null}
+                                  {v.cta ? <p className="text-[12.5px] font-[600] text-[#141414]">{v.cta}</p> : null}
                                   {list(v.hashtags).length ? <p className="text-[12px] text-[#6b6670]">{list(v.hashtags).map((h) => `#${h}`).join(' ')}</p> : null}
                                 </article>
                               ))}
@@ -216,8 +216,8 @@ const Champ: FC<{ label: string; children: React.ReactNode; aide?: string }> = (
     {aide && <span className="text-[11.5px] text-[#6b6670]">{aide}</span>}
   </label>
 );
-const champ = 'h-[38px] rounded-[6px] border border-[#2f2b31] px-[10px] text-[13px] outline-none focus:ring-2 focus:ring-[#2b1b26]/20 bg-white';
-const zone = 'min-h-[84px] rounded-[6px] border border-[#2f2b31] px-[10px] py-[8px] text-[13px] outline-none focus:ring-2 focus:ring-[#2b1b26]/20 resize-y bg-white';
+const champ = 'h-[38px] rounded-[6px] border border-[#2f2b31] px-[10px] text-[13px] outline-none focus:ring-2 focus:ring-[#141414]/20 bg-white';
+const zone = 'min-h-[84px] rounded-[6px] border border-[#2f2b31] px-[10px] py-[8px] text-[13px] outline-none focus:ring-2 focus:ring-[#141414]/20 resize-y bg-white';
 
 const CreerCampagne: FC<{
   options: any;
@@ -292,13 +292,13 @@ const CreerCampagne: FC<{
 
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-[24px]" role="dialog" aria-label="Create campaign">
-      <div className="absolute inset-0 bg-[rgba(43,27,38,0.88)]" onClick={onClose} />
+      <div className="absolute inset-0 bg-[rgba(20,20,20,0.88)]" onClick={onClose} />
       <div className="relative w-full max-w-[860px] max-h-[92vh] flex flex-col bg-white rounded-[14px] shadow-[0_30px_80px_rgba(0,0,0,0.35)]">
         <button
           type="button"
           aria-label="Close"
           onClick={onClose}
-          className="absolute -top-[16px] -end-[16px] w-[40px] h-[40px] rounded-full bg-[#2b1b26] border-[2px] border-white text-white flex items-center justify-center"
+          className="absolute -top-[16px] -end-[16px] w-[40px] h-[40px] rounded-full bg-[#141414] border-[2px] border-white text-white flex items-center justify-center"
         >
           {I.close(18)}
         </button>
@@ -332,13 +332,13 @@ const CreerCampagne: FC<{
                     <button
                       type="button"
                       onClick={() => setObjectifOuvert(!objectifOuvert)}
-                      className="w-full h-[38px] rounded-[6px] bg-[#2b1b26] text-white px-[10px] text-[13px] flex items-center justify-between"
+                      className="w-full h-[38px] rounded-[6px] bg-[#141414] text-white px-[10px] text-[13px] flex items-center justify-between"
                     >
                       {brief.objective ? libelle(brief.objective) : 'Select an objective'}
                       <span className={clsx('transition-transform', !objectifOuvert && 'rotate-180')}>{I.down(15)}</span>
                     </button>
                     {objectifOuvert && (
-                      <div className="absolute top-[calc(100%+4px)] start-0 end-0 z-[5] bg-white rounded-[6px] shadow-[0_10px_30px_rgba(43,27,38,0.2)] py-[4px]">
+                      <div className="absolute top-[calc(100%+4px)] start-0 end-0 z-[5] bg-white rounded-[6px] shadow-[0_10px_30px_rgba(20,20,20,0.2)] py-[4px]">
                         {objectifs.map((o) => (
                           <button
                             key={o}
@@ -408,7 +408,7 @@ const CreerCampagne: FC<{
                       type="button"
                       title={typeof v === 'string' ? v : v?.description || ''}
                       onClick={() => basculer('angles', k)}
-                      className={clsx('h-[32px] px-[12px] rounded-full border text-[12.5px]', brief.angles.includes(k) ? 'bg-[#2b1b26] text-white border-[#2b1b26]' : 'border-[#cfcbd0] hover:border-[#2f2b31]')}
+                      className={clsx('h-[32px] px-[12px] rounded-full border text-[12.5px]', brief.angles.includes(k) ? 'bg-[#141414] text-white border-[#141414]' : 'border-[#cfcbd0] hover:border-[#2f2b31]')}
                     >
                       {libelle(k)}
                     </button>
@@ -425,7 +425,7 @@ const CreerCampagne: FC<{
                       type="button"
                       title={typeof v === 'string' ? v : v?.description || ''}
                       onClick={() => basculer('stages', k)}
-                      className={clsx('h-[32px] px-[12px] rounded-full border text-[12.5px]', brief.stages.includes(k) ? 'bg-[#2b1b26] text-white border-[#2b1b26]' : 'border-[#cfcbd0] hover:border-[#2f2b31]')}
+                      className={clsx('h-[32px] px-[12px] rounded-full border text-[12.5px]', brief.stages.includes(k) ? 'bg-[#141414] text-white border-[#141414]' : 'border-[#cfcbd0] hover:border-[#2f2b31]')}
                     >
                       {libelle(k)}
                     </button>

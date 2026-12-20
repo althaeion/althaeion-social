@@ -92,7 +92,7 @@ export const MetricoolInbox: FC = () => {
                 type="button"
                 title={nomReseau(r)}
                 onClick={() => setReseau(reseau === r ? '' : r)}
-                className={clsx('rounded-full p-[2px] transition-opacity', reseau && reseau !== r && 'opacity-35', reseau === r && 'ring-2 ring-[#2b1b26]')}
+                className={clsx('rounded-full p-[2px] transition-opacity', reseau && reseau !== r && 'opacity-35', reseau === r && 'ring-2 ring-[#141414]')}
               >
                 <NetworkIcon identifier={r} size={24} className="rounded-full" />
               </button>
@@ -116,7 +116,7 @@ export const MetricoolInbox: FC = () => {
             aria-label="Show every network"
             title="Show every network"
             onClick={() => setReseau('')}
-            className={clsx('w-[40px] h-[36px] rounded-[8px] border border-[#2f2b31] flex items-center justify-center', reseau && 'bg-[#2b1b26] text-white')}
+            className={clsx('w-[40px] h-[36px] rounded-[8px] border border-[#2f2b31] flex items-center justify-center', reseau && 'bg-[#141414] text-white')}
           >
             {I.filter(16)}
           </button>
@@ -157,7 +157,7 @@ export const MetricoolInbox: FC = () => {
               onClick={() => setChoisie(c.key)}
               className={clsx(
                 'w-full text-start px-[14px] py-[11px] flex gap-[12px] border-b border-[#efedf0] transition-colors',
-                choisie === c.key ? 'bg-[#f3eef1]' : 'hover:bg-[#faf9fa]'
+                choisie === c.key ? 'bg-[#f1f1f2]' : 'hover:bg-[#faf9fa]'
               )}
             >
               <Avatar src={c.author.avatar} name={c.author.name} identifier={c.integration.identifier} size={38} />
@@ -187,7 +187,7 @@ export const MetricoolInbox: FC = () => {
             title="Connect a channel to receive messages here"
             text="The inbox gathers the mentions and replies your Mastodon and Bluesky accounts receive, and lets you answer without leaving the app."
             action={
-              <Link href="/launches" className="mt-[6px] h-[38px] px-[16px] rounded-[8px] bg-[#2b1b26] text-white text-[14.5px] flex items-center">
+              <Link href="/launches" className="mt-[6px] h-[38px] px-[16px] rounded-[8px] bg-[#141414] text-white text-[14.5px] flex items-center">
                 Connect in Planning
               </Link>
             }
@@ -304,7 +304,7 @@ const Fil: FC<{ conv: Conv; onSent: () => void; onResolve: (v: boolean) => void;
             <div
               className={clsx(
                 'rounded-[14px] px-[14px] py-[10px] text-[13.5px] leading-[1.5] whitespace-pre-wrap break-words',
-                m.moi ? 'bg-[#2b1b26] text-white rounded-br-[4px]' : 'bg-[#f1eff2] text-[#1d1d1f] rounded-bl-[4px]'
+                m.moi ? 'bg-[#141414] text-white rounded-br-[4px]' : 'bg-[#f1eff2] text-[#1d1d1f] rounded-bl-[4px]'
               )}
             >
               {m.text || '(no text)'}
@@ -312,7 +312,7 @@ const Fil: FC<{ conv: Conv; onSent: () => void; onResolve: (v: boolean) => void;
             <div className="text-[11px] text-[#6b6670] mt-[4px] flex items-center gap-[8px]">
               {heureLongue(m.date)}
               {m.url && (
-                <a href={m.url} target="_blank" rel="noreferrer" className="underline hover:text-[#2b1b26]">
+                <a href={m.url} target="_blank" rel="noreferrer" className="underline hover:text-[#141414]">
                   Open on {nomReseau(conv.integration.identifier)}
                 </a>
               )}
@@ -325,7 +325,7 @@ const Fil: FC<{ conv: Conv; onSent: () => void; onResolve: (v: boolean) => void;
         {rapides && (
           <>
             <div className="fixed inset-0 z-[30]" onClick={() => setRapides(false)} />
-            <div className="absolute bottom-[calc(100%-6px)] start-[60px] z-[31] w-[300px] bg-white rounded-[16px] shadow-[0_16px_40px_rgba(43,27,38,0.2)] border border-[#eee] overflow-hidden">
+            <div className="absolute bottom-[calc(100%-6px)] start-[60px] z-[31] w-[300px] bg-white rounded-[16px] shadow-[0_16px_40px_rgba(20,20,20,0.2)] border border-[#eee] overflow-hidden">
               <div className="flex items-center gap-[8px] p-[12px] border-b border-[#efedf0]">
                 <label className="flex-1 h-[30px] rounded-[6px] border border-[#cfcbd0] flex items-center gap-[6px] px-[8px]">
                   <span className="text-[#6b6670]">{I.search(13)}</span>
@@ -337,7 +337,7 @@ const Fil: FC<{ conv: Conv; onSent: () => void; onResolve: (v: boolean) => void;
                   aria-label="Save the current text as a quick reply"
                   onClick={enregistrer}
                   disabled={!texte.trim()}
-                  className="w-[30px] h-[30px] rounded-[6px] bg-[#2b1b26] text-white flex items-center justify-center disabled:opacity-40"
+                  className="w-[30px] h-[30px] rounded-[6px] bg-[#141414] text-white flex items-center justify-center disabled:opacity-40"
                 >
                   {I.plus(15)}
                 </button>
@@ -375,7 +375,7 @@ const Fil: FC<{ conv: Conv; onSent: () => void; onResolve: (v: boolean) => void;
             </div>
           </>
         )}
-        <div className="rounded-[12px] border border-[#e4e1e5] bg-[#faf9fa] focus-within:border-[#2b1b26]">
+        <div className="rounded-[12px] border border-[#e4e1e5] bg-[#faf9fa] focus-within:border-[#141414]">
           <textarea
             value={texte}
             onChange={(e) => setTexte(e.target.value)}
@@ -388,10 +388,10 @@ const Fil: FC<{ conv: Conv; onSent: () => void; onResolve: (v: boolean) => void;
             className="w-full resize-none bg-transparent outline-none px-[14px] pt-[12px] text-[13.5px] text-[#1d1d1f] placeholder:text-[#6b6670]"
           />
           <div className="flex items-center gap-[10px] px-[12px] pb-[10px] text-[#3a363c]">
-            <button type="button" title="Quick replies" aria-label="Quick replies" onClick={() => setRapides(!rapides)} className="hover:text-[#2b1b26]">
+            <button type="button" title="Quick replies" aria-label="Quick replies" onClick={() => setRapides(!rapides)} className="hover:text-[#141414]">
               {I.comment(17)}
             </button>
-            <button type="button" title="Add an emoji" aria-label="Add an emoji" onClick={() => setTexte((t) => t + ' 🙂')} className="hover:text-[#2b1b26]">
+            <button type="button" title="Add an emoji" aria-label="Add an emoji" onClick={() => setTexte((t) => t + ' 🙂')} className="hover:text-[#141414]">
               {I.smile(17)}
             </button>
             <div className="flex-1" />
@@ -402,7 +402,7 @@ const Fil: FC<{ conv: Conv; onSent: () => void; onResolve: (v: boolean) => void;
               type="button"
               onClick={envoyer}
               disabled={envoi || !texte.trim()}
-              className="h-[30px] px-[12px] rounded-[8px] bg-[#2b1b26] text-white text-[12.5px] flex items-center gap-[6px] disabled:opacity-40"
+              className="h-[30px] px-[12px] rounded-[8px] bg-[#141414] text-white text-[12.5px] flex items-center gap-[6px] disabled:opacity-40"
             >
               {envoi ? 'Sending…' : 'Send'} {I.send(14)}
             </button>
@@ -440,7 +440,7 @@ const Fiche: FC<{ conv: Conv; onClose: () => void }> = ({ conv, onClose }) => {
         <div className="mt-[8px] text-[14px] font-[600] text-[#1d1d1f] text-center px-[16px] truncate max-w-full">{conv.author.name}</div>
         <div className="text-[12px] text-[#6b6670] truncate max-w-full px-[16px]">{conv.author.handle}</div>
         {conv.author.url && (
-          <a href={conv.author.url} target="_blank" rel="noreferrer" className="mt-[6px] text-[12px] underline text-[#3a363c] hover:text-[#2b1b26]">
+          <a href={conv.author.url} target="_blank" rel="noreferrer" className="mt-[6px] text-[12px] underline text-[#3a363c] hover:text-[#141414]">
             View profile
           </a>
         )}
@@ -468,7 +468,7 @@ const Fiche: FC<{ conv: Conv; onClose: () => void }> = ({ conv, onClose }) => {
         ))}
       </div>
       <div className="p-[12px] border-t border-[#efedf0]">
-        <div className="rounded-[12px] border border-[#cfcbd0] focus-within:border-[#2b1b26]">
+        <div className="rounded-[12px] border border-[#cfcbd0] focus-within:border-[#141414]">
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -479,7 +479,7 @@ const Fiche: FC<{ conv: Conv; onClose: () => void }> = ({ conv, onClose }) => {
           <div className="flex items-center px-[10px] pb-[8px]">
             <span className="text-[#6b6670]">{I.smile(15)}</span>
             <div className="flex-1" />
-            <button type="button" onClick={ajouter} disabled={!note.trim()} className="h-[26px] px-[10px] rounded-[6px] bg-[#2b1b26] text-white text-[12px] disabled:bg-[#e6e3e7] disabled:text-[#6b6670]">
+            <button type="button" onClick={ajouter} disabled={!note.trim()} className="h-[26px] px-[10px] rounded-[6px] bg-[#141414] text-white text-[12px] disabled:bg-[#e6e3e7] disabled:text-[#6b6670]">
               Save
             </button>
           </div>

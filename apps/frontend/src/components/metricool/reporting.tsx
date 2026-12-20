@@ -162,7 +162,7 @@ export const MetricoolReporting: FC = () => {
             align="end"
             width={240}
             trigger={() => (
-              <button type="button" className="h-[28px] px-[10px] rounded-[6px] bg-[#2b1b26] text-white text-[12px] flex items-center gap-[6px]">
+              <button type="button" className="h-[28px] px-[10px] rounded-[6px] bg-[#141414] text-white text-[12px] flex items-center gap-[6px]">
                 {I.filter(13)} {nomCompte}
               </button>
             )}
@@ -184,7 +184,7 @@ export const MetricoolReporting: FC = () => {
             align="end"
             width={190}
             trigger={() => (
-              <button type="button" className="h-[28px] px-[10px] rounded-[6px] bg-[#2b1b26] text-white text-[12px] flex items-center gap-[6px]">
+              <button type="button" className="h-[28px] px-[10px] rounded-[6px] bg-[#141414] text-white text-[12px] flex items-center gap-[6px]">
                 {PERIODES.find((p) => p.key === jours)?.label} {I.down(13)}
               </button>
             )}
@@ -197,7 +197,7 @@ export const MetricoolReporting: FC = () => {
               ))
             }
           </Dropdown>
-          <button type="button" onClick={() => window.print()} className="h-[28px] px-[10px] rounded-[6px] bg-[#2b1b26] text-white text-[12px]">
+          <button type="button" onClick={() => window.print()} className="h-[28px] px-[10px] rounded-[6px] bg-[#141414] text-white text-[12px]">
             Print / PDF
           </button>
         </div>
@@ -210,7 +210,7 @@ export const MetricoolReporting: FC = () => {
             title={`No published post in the ${PERIODES.find((p) => p.key === jours)?.label.toLowerCase()}`}
             text="The report adds up the views and interactions of every post that went out. Publish from Planning and come back once the networks have counted."
             action={
-              <Link href="/launches" className="mt-[6px] h-[38px] px-[16px] rounded-[8px] bg-[#2b1b26] text-white text-[14.5px] flex items-center">
+              <Link href="/launches" className="mt-[6px] h-[38px] px-[16px] rounded-[8px] bg-[#141414] text-white text-[14.5px] flex items-center">
                 Go to Planning
               </Link>
             }
@@ -303,7 +303,7 @@ export const MetricoolReporting: FC = () => {
                     href={p.releaseURL || undefined}
                     target="_blank"
                     rel="noreferrer"
-                    className="rounded-[10px] border-[2px] bg-white overflow-hidden flex flex-col hover:shadow-[0_8px_22px_rgba(43,27,38,0.14)] transition-shadow"
+                    className="rounded-[10px] border-[2px] bg-white overflow-hidden flex flex-col hover:shadow-[0_8px_22px_rgba(20,20,20,0.14)] transition-shadow"
                     style={{ borderColor: couleurReseau(id) }}
                   >
                     <div className="px-[10px] pt-[8px] pb-[6px] flex items-start gap-[6px]">

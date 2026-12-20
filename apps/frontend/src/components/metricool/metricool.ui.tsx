@@ -5,7 +5,7 @@
 import React, { FC, ReactNode, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 
-export const INK = '#2b1b26';
+export const INK = '#141414';
 export const LINE = '#e8e6e9';
 export const SOFT = '#f4f3f5';
 export const TODAY = '#fde6f3';
@@ -284,7 +284,7 @@ export const ToolButton: FC<{
     onClick={onClick}
     className={clsx(
       'h-[38px] min-w-[38px] px-[12px] rounded-[8px] border flex items-center justify-center gap-[8px] text-[15px] text-[#1d1d1f] transition-colors disabled:opacity-40',
-      active ? 'border-[#2b1b26] bg-[#f6f1f4]' : 'border-[#dcd9dd] bg-white hover:border-[#a9a4ab]',
+      active ? 'border-[#141414] bg-[#f4f4f5]' : 'border-[#dcd9dd] bg-white hover:border-[#a9a4ab]',
       className
     )}
   >
@@ -304,7 +304,7 @@ export const PrimaryButton: FC<{
     onClick={onClick}
     disabled={disabled}
     className={clsx(
-      'h-[38px] px-[16px] rounded-[8px] bg-[#2b1b26] text-white text-[15px] font-[500] flex items-center gap-[6px] hover:bg-[#40293a] disabled:opacity-50 transition-colors',
+      'h-[38px] px-[16px] rounded-[8px] bg-[#141414] text-white text-[15px] font-[500] flex items-center gap-[6px] hover:bg-[#2e2e2e] disabled:opacity-50 transition-colors',
       className
     )}
   >
@@ -318,7 +318,7 @@ export const SearchInput: FC<{
   placeholder?: string;
   className?: string;
 }> = ({ value, onChange, placeholder = 'Search', className }) => (
-  <label className={clsx('h-[38px] rounded-[8px] border border-[#dcd9dd] bg-white flex items-center gap-[8px] px-[10px] focus-within:border-[#2b1b26]', className)}>
+  <label className={clsx('h-[38px] rounded-[8px] border border-[#dcd9dd] bg-white flex items-center gap-[8px] px-[10px] focus-within:border-[#141414]', className)}>
     <span className="text-[#6b6670]">{I.search(16)}</span>
     <input
       value={value}
@@ -345,7 +345,7 @@ export const Dropdown: FC<{
           <div className="fixed inset-0 z-[40]" onClick={() => setOpen(false)} />
           <div
             className={clsx(
-              'absolute top-[calc(100%+6px)] z-[41] bg-white rounded-[12px] border border-[#e6e3e7] shadow-[0_12px_32px_rgba(43,27,38,0.14)] py-[6px] max-h-[420px] overflow-y-auto',
+              'absolute top-[calc(100%+6px)] z-[41] bg-white rounded-[12px] border border-[#e6e3e7] shadow-[0_12px_32px_rgba(20,20,20,0.14)] py-[6px] max-h-[420px] overflow-y-auto',
               align === 'end' ? 'end-0' : 'start-0'
             )}
             style={{ width }}
@@ -374,7 +374,7 @@ export const MenuRow: FC<{
   >
     {icon && <span className="text-[#6b6670] flex">{icon}</span>}
     <span className="flex-1 min-w-0 truncate">{children}</span>
-    {active && <span className="text-[#2b1b26]">{I.check(16)}</span>}
+    {active && <span className="text-[#141414]">{I.check(16)}</span>}
   </button>
 );
 
@@ -386,7 +386,7 @@ export const Toggle: FC<{ on: boolean; onChange: (v: boolean) => void; label: st
     aria-checked={on}
     aria-label={label}
     onClick={() => onChange(!on)}
-    className={clsx('w-[30px] h-[17px] rounded-full relative transition-colors shrink-0', on ? 'bg-[#2b1b26]' : 'bg-[#d6d2d7]')}
+    className={clsx('w-[30px] h-[17px] rounded-full relative transition-colors shrink-0', on ? 'bg-[#141414]' : 'bg-[#d6d2d7]')}
   >
     <span className={clsx('absolute top-[2px] w-[13px] h-[13px] rounded-full bg-white transition-all', on ? 'start-[15px]' : 'start-[2px]')} />
   </button>
@@ -453,7 +453,7 @@ export const EmptyState: FC<{ title: string; text?: string; action?: ReactNode; 
   icon,
 }) => (
   <div className="flex flex-col items-center justify-center text-center gap-[10px] py-[56px] px-[24px]">
-    {icon && <div className="w-[48px] h-[48px] rounded-full bg-[#f4f1f3] flex items-center justify-center text-[#2b1b26]">{icon}</div>}
+    {icon && <div className="w-[48px] h-[48px] rounded-full bg-[#f4f1f3] flex items-center justify-center text-[#141414]">{icon}</div>}
     <div className="text-[17px] font-[600] text-[#1d1d1f]">{title}</div>
     {text && <div className="text-[14px] text-[#5f5b62] max-w-[440px] leading-[1.5]">{text}</div>}
     {action}
@@ -579,7 +579,7 @@ export const LineChart: FC<{
       </div>
       {survol !== null && (
         <div
-          className="absolute top-[8px] z-[5] bg-white rounded-[12px] shadow-[0_10px_30px_rgba(43,27,38,0.16)] border border-[#eee] px-[14px] py-[12px] text-[12.5px] pointer-events-none min-w-[170px]"
+          className="absolute top-[8px] z-[5] bg-white rounded-[12px] shadow-[0_10px_30px_rgba(20,20,20,0.16)] border border-[#eee] px-[14px] py-[12px] text-[12.5px] pointer-events-none min-w-[170px]"
           style={{
             left: `${(x(survol) / W) * 100}%`,
             transform: x(survol) > W * 0.6 ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)',

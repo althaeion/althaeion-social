@@ -52,7 +52,7 @@ export const MetricoolTopBar: FC = () => {
 
   return (
     <header className="shrink-0 rounded-t-[18px] overflow-hidden" data-testid="metricool-top-bar" data-oa-skip="">
-      <div className="bg-[#2b1b26] h-[64px] flex items-center px-[20px] gap-[6px]">
+      <div className="bg-[#141414] h-[64px] flex items-center px-[20px] gap-[6px]">
         <Link href="/home" className="text-white font-[700] text-[16px] tracking-[-0.01em] me-[18px] whitespace-nowrap">
           Social Media
         </Link>
@@ -88,7 +88,7 @@ export const MetricoolTopBar: FC = () => {
                 aria-label="Account and more pages"
                 className={clsx('flex items-center gap-[8px] rounded-full ps-[2px] pe-[6px] py-[2px]', (open || autreActif) && 'bg-white/10')}
               >
-                <span className="w-[36px] h-[36px] rounded-full bg-[#f7a1c4] text-[#2b1b26] font-[700] flex items-center justify-center text-[15px]">
+                <span className="w-[36px] h-[36px] rounded-full bg-[#f7a1c4] text-[#141414] font-[700] flex items-center justify-center text-[15px]">
                   {initiale}
                 </span>
                 <span className={clsx('transition-transform text-white', open && 'rotate-180')}>{I.down(18)}</span>
@@ -108,7 +108,7 @@ export const MetricoolTopBar: FC = () => {
                     onClick={close}
                     className={clsx(
                       'flex items-center gap-[10px] px-[14px] py-[9px] text-[14px] [&_svg]:w-[18px] [&_svg]:h-[18px]',
-                      actif(a.path) ? 'bg-[#f4eef2] text-[#2b1b26] font-[600]' : 'text-[#2f2b31] hover:bg-[#f5f3f5]'
+                      actif(a.path) ? 'bg-[#f1f1f2] text-[#141414] font-[600]' : 'text-[#2f2b31] hover:bg-[#f5f3f5]'
                     )}
                   >
                     <span className="flex text-[#6b6670] w-[18px] h-[18px] items-center justify-center overflow-hidden">{a.icon}</span>

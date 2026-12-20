@@ -118,7 +118,7 @@ export const MetricoolAnalytics: FC = () => {
           aria-current={choix === 'summary' ? 'page' : undefined}
           className={clsx(
             'h-[44px] rounded-[8px] px-[14px] flex items-center gap-[12px] text-[16px] transition-colors',
-            choix === 'summary' ? 'bg-[#2b1b26] text-white font-[600]' : 'text-[#1d1d1f] hover:bg-[#f5f3f5]'
+            choix === 'summary' ? 'bg-[#141414] text-white font-[600]' : 'text-[#1d1d1f] hover:bg-[#f5f3f5]'
           )}
         >
           {I.planning(19)}
@@ -132,7 +132,7 @@ export const MetricoolAnalytics: FC = () => {
             aria-current={choix === c.id ? 'page' : undefined}
             className={clsx(
               'h-[52px] rounded-[8px] px-[14px] flex items-center gap-[14px] text-[15.5px] text-start transition-colors',
-              choix === c.id ? 'bg-[#2b1b26] text-white font-[600]' : 'text-[#1d1d1f] hover:bg-[#f5f3f5]',
+              choix === c.id ? 'bg-[#141414] text-white font-[600]' : 'text-[#1d1d1f] hover:bg-[#f5f3f5]',
               c.disabled && 'opacity-50'
             )}
           >
@@ -182,7 +182,7 @@ export const MetricoolAnalytics: FC = () => {
               title="No account to measure yet"
               text="Connect a channel in Planning (⋮ › Add channel). Its impressions, followers and engagement appear here as soon as the network shares them."
               action={
-                <Link href="/launches" className="mt-[6px] h-[38px] px-[16px] rounded-[8px] bg-[#2b1b26] text-white text-[14.5px] flex items-center">
+                <Link href="/launches" className="mt-[6px] h-[38px] px-[16px] rounded-[8px] bg-[#141414] text-white text-[14.5px] flex items-center">
                   Go to Planning
                 </Link>
               }
