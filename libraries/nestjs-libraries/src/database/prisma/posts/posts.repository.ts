@@ -187,6 +187,7 @@ export class PostsRepository {
       select: {
         id: true,
         content: true,
+        image: true, // ALTHAEION (20/12) : la carte du calendrier (vue mois, facon Mixpost) montre la premiere image
         publishDate: true,
         releaseURL: true,
         releaseId: true,

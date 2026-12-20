@@ -206,7 +206,8 @@ export const HomeComponent: FC = () => {
   return (
     <div className="flex flex-col gap-[16px] w-full max-w-[1280px] mx-auto">
       <div className="flex items-center gap-[12px]">
-        <h1 className="text-[22px] font-[600] flex-1">Home</h1>
+        {/* Le titre « Home » est deja dans l en-tete de la page : ici, seulement le bouton. */}
+        <span className="flex-1" />
         <Link href="/launches?new=1" className="h-[38px] px-[16px] rounded-[8px] bg-btnPrimary text-white flex items-center gap-[6px] text-[14px]">
           <span aria-hidden="true">+</span> New post
         </Link>
