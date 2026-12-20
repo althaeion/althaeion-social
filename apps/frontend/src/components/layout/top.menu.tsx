@@ -5,6 +5,7 @@ import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { MenuItem } from '@gitroom/frontend/components/new-layout/menu-item';
+import Link from 'next/link';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { AgentMediaModal } from '@gitroom/frontend/components/layout/agent.media.modal';
 
@@ -33,6 +34,16 @@ export const useMenuItem = () => {
   }, [openModal, t]);
 
   const firstMenu = [
+    // ALTHAEION (20/12, Mixpost « Home ») : ce qui demande attention, la reserve de contenu, le programme, la regularite.
+    {
+      name: 'Home',
+      icon: (
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" viewBox="0 0 20 21" fill="none">
+          <path d="M3 9.2 10 3.5l7 5.7V16a1.5 1.5 0 0 1-1.5 1.5H12v-4.5H8v4.5H4.5A1.5 1.5 0 0 1 3 16V9.2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+        </svg>
+      ),
+      path: '/home',
+    },
     {
       name: isGeneral ? t('calendar', 'Calendar') : t('launches', 'Launches'),
       icon: (
@@ -391,6 +402,24 @@ export const TopMenu: FC = () => {
   return (
     <>
       <div className="flex flex-1 flex-col minCustom:gap-[16px] blurMe">
+        {/* ALTHAEION (20/12, Mixpost « New post ») : ecrire une publication d ou que l on soit (le calendrier ouvre l editeur). */}
+        {
+          // @ts-ignore
+          user?.orgId && (
+            <Link
+              href="/launches?new=1"
+              title="New post"
+              className="group w-full minCustom:h-[54px] custom:h-[44px] py-[8px] px-[6px] minCustom:gap-[4px] custom:gap-[2px] flex flex-col font-[600] items-center justify-center rounded-[12px] bg-btnPrimary text-white"
+            >
+              <div className="custom:scale-90 transition-transform">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="21" viewBox="0 0 20 21" fill="none">
+                  <path d="M10 4.5v12M4 10.5h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+              </div>
+              <div className="custom:text-[9px] minCustom:text-[10px] leading-[1.1] text-center">New post</div>
+            </Link>
+          )
+        }
         {
           // @ts-ignore
           user?.orgId &&

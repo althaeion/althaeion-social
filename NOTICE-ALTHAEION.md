@@ -25,7 +25,9 @@ Next.js), so they behave as native Postiz features:
   (Failed tab, counts, search, tag and account filters, bulk delete), week start and timezone settings,
   Mastodon on any server, the Services page (network app keys entered in the app, stored encrypted; the
   Telegram bot now follows the current key and its username comes from the server) and
-  two-factor authentication (authenticator app codes and one-time recovery codes).
+  two-factor authentication (authenticator app codes and one-time recovery codes), the Home page (attention,
+  content runway, schedule, consistency), the New post button in the sidebar and post cards with their first image
+  in the month view.
 
 The database models for these features are added to `schema.prisma`; Postiz applies them with
 its usual `prisma db push` at start.

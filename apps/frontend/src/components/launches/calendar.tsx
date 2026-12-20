@@ -1021,6 +1021,16 @@ export const CalendarColumn: FC<{
     </div>
   );
 });
+// ALTHAEION (20/12) : la premiere image d une publication (champ image = liste JSON de { path, thumbnail }).
+const premiereImagePost = (image?: string | null): string | null => {
+  try {
+    const l = JSON.parse(image || '[]');
+    const p = Array.isArray(l) ? l.find((x: any) => x && (x.thumbnail || x.path)) : null;
+    return p ? String(p.thumbnail || p.path) : null;
+  } catch {
+    return null;
+  }
+};
 const CalendarItem: FC<{
   date: dayjs.Dayjs;
   isBeforeNow: boolean;
@@ -1207,17 +1217,30 @@ const CalendarItem: FC<{
             src={`/icons/platforms/${post.integration?.providerIdentifier}.png`}
           />
         </div>
+        {/* ALTHAEION (20/12, carte facon Mixpost en vue mois) : la premiere image, deux lignes de texte, l etat. */}
+        {display === 'month' && premiereImagePost(post.image) && (
+          <img src={premiereImagePost(post.image)!} alt="" className="w-[36px] h-[36px] rounded-[6px] object-cover flex-none" />
+        )}
         <div className="w-full flex-1 flex flex-col min-h-[40px]">
           <div className="text-start">
             {state === 'DRAFT' ? t('draft', 'Draft') + ': ' : ''}
           </div>
             <div className="w-full relative">
-              <div className="absolute top-0 start-0 w-full text-ellipsis break-words line-clamp-1 text-start">
+              <div className={clsx(display === 'month' ? 'line-clamp-2 leading-[1.35]' : 'absolute top-0 start-0 line-clamp-1', 'w-full text-ellipsis break-words text-start')}>
                 {stripHtmlValidation('none', post.content, false, true, false) ||
                   t('no_content', 'no content')}
               </div>
             </div>
         </div>
+        {display === 'month' && (state === 'PUBLISHED' || state === 'QUEUE') && (
+          <span className="flex-none pt-[1px] opacity-70" title={state === 'PUBLISHED' ? 'Published' : 'Scheduled'} aria-label={state === 'PUBLISHED' ? 'Published' : 'Scheduled'}>
+            {state === 'PUBLISHED' ? (
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.25" stroke="currentColor" strokeWidth="1.5" /><path d="m4.3 7.2 1.8 1.8 3.6-3.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.25" stroke="currentColor" strokeWidth="1.5" /><path d="M7 3.8V7l2.1 1.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>
+            )}
+          </span>
+        )}
         {showTime && (
           <div className="text-textColor/50 text-[12px] whitespace-nowrap flex items-center">
             {newDayjs(post.publishDate).local().format(isUSCitizen() ? 'hh:mm A' : 'HH:mm')}

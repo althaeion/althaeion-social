@@ -1,4 +1,5 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import dayjs from 'dayjs';
 import { useCalendar } from '@gitroom/frontend/components/launches/calendar.context';
@@ -74,6 +75,18 @@ export const NewPost = () => {
       title: ``,
     });
   }, [integrations, sets]);
+
+  // ALTHAEION (20/12, Mixpost « New post ») : le bouton de la barre laterale arrive ici avec ?new=1 -> l editeur s ouvre une fois.
+  const params = useSearchParams();
+  const router = useRouter();
+  const ouvert = useRef(false);
+  useEffect(() => {
+    if (ouvert.current || params?.get('new') !== '1' || !integrations.length) return;
+    ouvert.current = true;
+    router.replace('/launches');
+    createAPost();
+  }, [params, integrations, createAPost]);
+
   return (
     <button
       onClick={createAPost}
