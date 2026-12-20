@@ -9,14 +9,15 @@ import { SetSelectionModal } from '@gitroom/frontend/components/launches/calenda
 import { AddEditModal } from '@gitroom/frontend/components/new-launch/add.edit.modal';
 import { ModalWrapperComponent } from '@gitroom/frontend/components/new-launch/modal.wrapper.component';
 
-export const NewPost = () => {
+// ALTHAEION (20/12) — la creation d une publication, partagee par le bouton et par le Planning (case vide = cette heure-la).
+export const useCreatePost = () => {
   const fetch = useFetch();
   const modal = useModals();
   const { integrations, reloadCalendarView, sets } = useCalendar();
   const t = useT();
 
-  const createAPost = useCallback(async () => {
-    const date = (await (await fetch('/posts/find-slot')).json()).date;
+  const createAPost = useCallback(async (when?: dayjs.Dayjs) => {
+    const date = when ? null : (await (await fetch('/posts/find-slot')).json()).date;
 
     const set: any = !sets.length
       ? undefined
@@ -65,16 +66,23 @@ export const NewPost = () => {
             ...p,
           }))}
           {...(set?.content ? { set: JSON.parse(set.content) } : {})}
-          reopenModal={createAPost}
+          reopenModal={() => createAPost(when)}
           mutate={reloadCalendarView}
           integrations={integrations}
-          date={dayjs.utc(date).local()}
+          date={when || dayjs.utc(date).local()}
         />
       ),
       size: '80%',
       title: ``,
     });
   }, [integrations, sets]);
+  return createAPost;
+};
+
+export const NewPost = () => {
+  const { integrations } = useCalendar();
+  const t = useT();
+  const createAPost = useCreatePost();
 
   // ALTHAEION (20/12, Mixpost « New post ») : le bouton de la barre laterale arrive ici avec ?new=1 -> l editeur s ouvre une fois.
   const params = useSearchParams();
@@ -89,7 +97,7 @@ export const NewPost = () => {
 
   return (
     <button
-      onClick={createAPost}
+      onClick={() => createAPost()}
       className="text-white flex-1 pt-[12px] pb-[14px] ps-[16px] pe-[20px] group-[.sidebar]:p-0 min-h-[44px] max-h-[44px] rounded-md bg-btnPrimary flex justify-center items-center gap-[5px] outline-none"
     >
       <svg

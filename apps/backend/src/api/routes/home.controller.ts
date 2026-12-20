@@ -172,4 +172,73 @@ export class HomeController {
       consistency: { weeks, weekdays, active_days: jours.filter((d) => d.count > 0).length, total_days: ANNEE, current_streak: streak },
     };
   }
+
+  // ALTHAEION (20/12) — onglet « Autolists » du Planning : les publications qui se repetent (« Repeat post every… »).
+  // La liste ordinaire les exclut (intervalInDays: null), on les lit donc ici, une ligne par groupe.
+  @Get('/autolists')
+  async autolists(@GetOrgFromRequest() org: Organization) {
+    const db = prismaServices() as any;
+    const posts = await db.post.findMany({
+      where: { organizationId: org.id, deletedAt: null, parentPostId: null, intervalInDays: { not: null } },
+      orderBy: { publishDate: 'desc' },
+      take: 200,
+      select: {
+        id: true,
+        group: true,
+        content: true,
+        publishDate: true,
+        intervalInDays: true,
+        state: true,
+        integration: { select: { id: true, name: true, providerIdentifier: true, picture: true } },
+      },
+    });
+    const vus = new Set<string>();
+    return posts.filter((p: any) => (vus.has(p.group) ? false : (vus.add(p.group), true)));
+  }
+
+  // ALTHAEION (20/12) — page « Reporting » : les publications parties sur la periode (une par compte), avec leur
+  // premiere image ; les chiffres de chacune sont lus ensuite par GET /analytics/post/:id (le reseau les donne).
+  @Get('/report')
+  async report(@GetOrgFromRequest() org: Organization, @Query('days') joursBruts?: string) {
+    const jours = [7, 30, 90].includes(Number(joursBruts)) ? Number(joursBruts) : 30;
+    const db = prismaServices() as any;
+    const depuis = dayjs.utc().subtract(jours, 'day').toDate();
+    const posts = await db.post.findMany({
+      where: {
+        organizationId: org.id,
+        deletedAt: null,
+        parentPostId: null,
+        state: 'PUBLISHED',
+        publishDate: { gte: depuis },
+        integration: { deletedAt: null },
+      },
+      orderBy: { publishDate: 'desc' },
+      take: 200,
+      select: {
+        id: true,
+        group: true,
+        content: true,
+        image: true,
+        publishDate: true,
+        releaseId: true,
+        releaseURL: true,
+        integration: { select: { id: true, name: true, providerIdentifier: true, picture: true } },
+      },
+    });
+    return {
+      days: jours,
+      total: posts.length,
+      posts: posts.map((p: any) => {
+        let image = '';
+        try {
+          const liste = JSON.parse(p.image || '[]');
+          const m = Array.isArray(liste) ? liste.find((x: any) => x && (x.thumbnail || x.path)) : null;
+          image = m ? String(m.thumbnail || m.path) : '';
+        } catch {
+          image = '';
+        }
+        return { ...p, image, excerpt: extrait(p.content).slice(0, 160) };
+      }),
+    };
+  }
 }

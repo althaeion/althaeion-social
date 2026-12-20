@@ -45,6 +45,7 @@ import { SystemLogsController } from '@gitroom/backend/api/routes/system-logs.co
 import { SystemServicesController } from '@gitroom/backend/api/routes/system-services.controller';
 import { TwoFactorController } from '@gitroom/backend/api/routes/two-factor.controller';
 import { HomeController } from '@gitroom/backend/api/routes/home.controller';
+import { InboxController } from '@gitroom/backend/api/routes/inbox.controller';
 import { AuthProviderManager } from '@gitroom/backend/services/auth/providers/providers.manager';
 import { GithubProvider } from '@gitroom/backend/services/auth/providers/github.provider';
 import { GoogleProvider } from '@gitroom/backend/services/auth/providers/google.provider';
@@ -80,6 +81,7 @@ const authenticatedController = [
   SystemServicesController,
   TwoFactorController,
   HomeController,
+  InboxController,
 ];
 @Module({
   imports: [UploadModule],

@@ -1325,3 +1325,47 @@ model TwoFactor {
   recoveryCodes String?
   updatedAt     DateTime  @updatedAt
 }
+
+// ALTHAEION (20/12) — boite de reception (page Inbox) : etat lu/resolu d une conversation, notes d equipe,
+// reponses envoyees depuis l appli et reponses rapides. Les messages eux-memes restent chez le reseau (lus a chaque ouverture).
+model InboxConversation {
+  id             String    @id @default(uuid())
+  organizationId String
+  key            String
+  readAt         DateTime?
+  resolved       Boolean   @default(false)
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([organizationId, key])
+}
+
+model InboxNote {
+  id             String   @id @default(uuid())
+  organizationId String
+  key            String
+  text           String
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, key])
+}
+
+model InboxSentReply {
+  id             String   @id @default(uuid())
+  organizationId String
+  key            String
+  text           String
+  url            String?
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, key])
+}
+
+model InboxSavedReply {
+  id             String   @id @default(uuid())
+  organizationId String
+  title          String
+  text           String
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId])
+}
