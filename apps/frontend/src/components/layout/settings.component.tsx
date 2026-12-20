@@ -29,7 +29,6 @@ import { Sets } from '@gitroom/frontend/components/sets/sets';
 import { SignaturesComponent } from '@gitroom/frontend/components/settings/signatures.component';
 import { Autopost } from '@gitroom/frontend/components/autopost/autopost';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { SVGLine } from '@gitroom/frontend/components/launches/launches.component';
 import { GlobalSettings } from '@gitroom/frontend/components/settings/global.settings';
 import { ApprovedAppsComponent } from '@gitroom/frontend/components/approved-apps/approved-apps.component';
 import { ServicesComponent } from '@gitroom/frontend/components/settings/services.component';
@@ -125,25 +124,18 @@ export const SettingsPopup: FC<{
 
   return (
     <>
-      <div className="bg-newBgColorInner p-[20px] flex flex-col transition-all w-[260px]">
-        <div className="flex flex-1 flex-col gap-[15px]">
+      {/* ALTHAEION (20/12) : colonne de navigation des reglages facon Mixpost (blanche, trait fin, onglet actif gris clair). */}
+      <div className="w-[288px] flex-none border-e border-black/10 bg-white px-[12px] py-[24px] flex flex-col overflow-y-auto">
+        <div className="flex flex-1 flex-col gap-[2px]">
           {list.map(({ tab: tabKey, label }) => (
             <div
               key={tabKey}
               className={clsx(
-                'cursor-pointer flex items-center gap-[12px] group/profile hover:bg-boxHover rounded-e-[8px]',
-                tabKey === tab && 'bg-boxHover'
+                'cursor-pointer flex items-center px-[12px] h-[40px] rounded-[6px] text-[15px] text-black/80 hover:bg-black/[0.03]',
+                tabKey === tab && 'bg-black/[0.05] text-black/90 font-[500]'
               )}
               onClick={() => setTab(tabKey)}
             >
-              <div
-                className={clsx(
-                  'h-full w-[4px] rounded-s-[3px] opacity-0 group-hover/profile:opacity-100 transition-opacity',
-                  tabKey === tab && 'opacity-100'
-                )}
-              >
-                <SVGLine />
-              </div>
               {label}
             </div>
           ))}
@@ -156,7 +148,8 @@ export const SettingsPopup: FC<{
           )}
         </div>
       </div>
-      <div className="bg-newBgColorInner flex-1 flex-col flex p-[20px] gap-[12px]">
+      <div className="flex-1 min-w-0 bg-newBgColorInner overflow-y-auto">
+        <div className="mx-auto w-full max-w-[1120px] px-[40px] py-[32px]">
         <FormProvider {...form}>
           <form onSubmit={form.handleSubmit(submit)}>
             {!!getRef && (
@@ -232,6 +225,7 @@ export const SettingsPopup: FC<{
             </div>
           </form>
         </FormProvider>
+        </div>
       </div>
     </>
   );

@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 120
     env:
       IMAGE: ghcr.io/althaeion/social-media
-      TAG: 2.23.0-tp9
+      TAG: 2.23.0-tp10
     steps:
       - uses: actions/checkout@v4
 

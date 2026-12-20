@@ -1,6 +1,5 @@
 'use client';
 
-import clsx from 'clsx';
 import ImageWithFallback from '@gitroom/react/helpers/image.with.fallback';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { ThirdPartyListComponent } from '@gitroom/frontend/components/third-parties/third-party.list.component';
@@ -9,8 +8,7 @@ import useSWR from 'swr';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import useCookie from 'react-use-cookie';
-import { SVGLine } from '@gitroom/frontend/components/launches/launches.component';
+import { Empty, MixpostPage, Panel } from '@gitroom/frontend/components/mixpost/mixpost.kit';
 
 export const ThirdPartyMenuComponent: FC<{
   reload: () => void;
@@ -95,7 +93,6 @@ export const ThirdPartyMenuComponent: FC<{
 };
 
 export const ThirdPartyComponent = () => {
-  const t = useT();
   const fetch = useFetch();
 
   const integrations = useCallback(async () => {
@@ -110,99 +107,41 @@ export const ThirdPartyComponent = () => {
     refreshWhenHidden: false,
     refreshWhenOffline: false,
   });
-  const [collapseMenu, setCollapseMenu] = useCookie('collapseMenu', '0');
 
+  // ALTHAEION (20/12) — Integrations reconstruite comme la page Accounts de Mixpost : les services relies en grille de cartes,
+  // puis le panneau pour en ajouter un. Memes donnees et memes actions qu avant.
   return (
-    <>
-      <div
-        className={clsx(
-          'bg-newBgColorInner p-[20px] flex flex-col gap-[15px] transition-all',
-          collapseMenu === '1' ? 'group sidebar w-[100px]' : 'w-[260px]'
-        )}
-      >
-        <div className="flex gap-[12px] flex-col">
-          <div className="flex items-center">
-            <h2 className="group-[.sidebar]:hidden flex-1 text-[20px] font-[500]">
-              {t('integrations')}
-            </h2>
-            <div
-              onClick={() => setCollapseMenu(collapseMenu === '1' ? '0' : '1')}
-              className="group-[.sidebar]:rotate-[180deg] group-[.sidebar]:mx-auto text-btnText bg-btnSimple rounded-[6px] w-[24px] h-[24px] flex items-center justify-center cursor-pointer select-none"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="7"
-                height="13"
-                viewBox="0 0 7 13"
-                fill="none"
-              >
-                <path
-                  d="M6 11.5L1 6.5L6 1.5"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+    <MixpostPage description="Services Social Media works with, such as video and image generators. Connect one with its key, then use it from the editor." large>
+      <Panel title="Connected" description={data?.length ? `${data.length} service${data.length > 1 ? 's' : ''}` : undefined}>
+        {isLoading ? (
+          <p className="text-[14px] text-black/60">Loading…</p>
+        ) : !data?.length ? (
+          <Empty title="Nothing connected yet" text="Pick a service below to connect it." />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-[12px]">
+            {data.map((p: any) => (
+              <div key={p.id} className="flex items-center gap-[12px] border border-black/10 rounded-[8px] px-[16px] py-[14px] bg-white">
+                <ImageWithFallback
+                  fallbackSrc={`/icons/third-party/${p.identifier}.png`}
+                  src={`/icons/third-party/${p.identifier}.png`}
+                  className="rounded-full flex-none"
+                  alt=""
+                  width={36}
+                  height={36}
                 />
-              </svg>
-            </div>
-          </div>
-          <div className="flex flex-col gap-[10px]">
-            <div className="flex-1 flex flex-col gap-[14px]">
-              <div
-                className={clsx(
-                  'gap-[16px] flex flex-col relative justify-center rounded-e-[8px]'
-                )}
-              >
-                {!isLoading && !data?.length ? (
-                  <div>No Integrations Yet</div>
-                ) : (
-                  data?.map((p: any) => (
-                    <div
-                      key={p.id}
-                      className={clsx('flex gap-[8px] items-center group/profile hover:bg-boxHover')}
-                    >
-                      <div className="h-full w-[4px] rounded-s-[3px] opacity-0 group-hover/profile:opacity-100 transition-opacity">
-                        <SVGLine />
-                      </div>
-                      <div
-                        className={clsx(
-                          'relative rounded-full flex justify-center items-center'
-                        )}
-                        data-tooltip-id="tooltip"
-                        data-tooltip-content={p.title}
-                      >
-                        <ImageWithFallback
-                          fallbackSrc={`/icons/third-party/${p.identifier}.png`}
-                          src={`/icons/third-party/${p.identifier}.png`}
-                          className="rounded-full"
-                          alt={p.title}
-                          width={32}
-                          height={32}
-                        />
-                      </div>
-                      <div
-                        // @ts-ignore
-                        role="Handle"
-                        className={clsx(
-                          'flex-1 whitespace-nowrap text-ellipsis overflow-hidden group-[.sidebar]:hidden'
-                        )}
-                        data-tooltip-id="tooltip"
-                        data-tooltip-content={p.title}
-                      >
-                        {p.name}
-                      </div>
-                      <ThirdPartyMenuComponent reload={mutate} tParty={p} />
-                    </div>
-                  ))
-                )}
+                <div className="flex-1 min-w-0">
+                  <div className="text-[15px] font-[500] text-black/90 truncate">{p.name}</div>
+                  <div className="text-[13px] text-black/60 truncate">{p.title}</div>
+                </div>
+                <ThirdPartyMenuComponent reload={mutate} tParty={p} />
               </div>
-            </div>
+            ))}
           </div>
-        </div>
-      </div>
-      <div className="bg-newBgColorInner flex-1 flex-col flex p-[20px] gap-[12px]">
+        )}
+      </Panel>
+      <Panel title="Add an integration" description="Choose a service and enter its key.">
         <ThirdPartyListComponent reload={mutate} />
-      </div>
-    </>
+      </Panel>
+    </MixpostPage>
   );
 };
