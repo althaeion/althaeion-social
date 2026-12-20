@@ -86,14 +86,14 @@ export const SystemLogsComponent: FC = () => {
   return (
     <div className="flex gap-[16px] mobile:flex-col min-h-[60vh]">
       <div className="flex flex-col gap-[4px] w-[220px] mobile:w-full">
-        <div className="text-[12px] uppercase tracking-[0.06em] text-textItemBlur px-[12px] pb-[4px]">Logs</div>
+        <div className="text-[13px] font-[500] text-black/60 px-[12px] pb-[4px]">Logs</div>
         {data!.logs.map((l) => (
           <button
             key={l.name}
             onClick={() => setActif(l.name)}
             title={l.name}
-            className={`flex items-center justify-between gap-[8px] text-start h-[36px] px-[12px] rounded-[10px] text-[14px] ${
-              actif === l.name ? 'bg-newBgLineColor font-[600]' : 'text-textItemBlur hover:bg-newBgLineColor'
+            className={`flex items-center justify-between gap-[8px] text-start h-[40px] px-[12px] rounded-[6px] text-[14px] ${
+              actif === l.name ? 'bg-black/[0.05] text-black/90 font-[500]' : 'text-black/70 hover:bg-black/[0.03]'
             }`}
           >
             <span className="truncate">{l.name}</span>
@@ -103,8 +103,8 @@ export const SystemLogsComponent: FC = () => {
         {!data!.logs.length && <p className="px-[12px] text-[13px] text-textItemBlur">The list is empty.</p>}
       </div>
 
-      <div className="flex-1 min-w-0 flex flex-col rounded-[14px] border border-newBorder overflow-hidden">
-        <div className="flex items-center gap-[10px] px-[14px] h-[54px] border-b border-newBorder">
+      <div className="flex-1 min-w-0 flex flex-col bg-white rounded-[8px] border border-black/10 overflow-hidden">
+        <div className="flex items-center gap-[8px] px-[24px] h-[64px] border-b border-black/10">
           <span className="min-w-0 truncate font-[600] flex-1">{journal?.name || 'No log'}</span>
           {!!journal && (
             <>
@@ -112,15 +112,15 @@ export const SystemLogsComponent: FC = () => {
                 value={filtre}
                 onChange={(e) => setFiltre(e.target.value)}
                 placeholder="Filter lines"
-                className="h-[32px] w-[180px] mobile:w-[120px] rounded-[8px] border border-newBorder bg-transparent px-[10px] text-[13px] outline-none focus:border-textColor"
+                className="h-[32px] w-[180px] mobile:w-[120px] rounded-[6px] border border-black/15 bg-white px-[10px] text-[13px] outline-none focus:border-black/60"
               />
-              <button onClick={() => mutate()} disabled={isValidating} className="h-[32px] px-[12px] rounded-[8px] border border-newBorder text-[13px] font-[600] hover:bg-newBgLineColor disabled:opacity-50">
+              <button onClick={() => mutate()} disabled={isValidating} className="h-[32px] px-[12px] rounded-[6px] bg-white border border-black/15 text-[13px] font-[500] hover:bg-black/[0.03] disabled:opacity-40">
                 {isValidating ? 'Loading…' : 'Refresh'}
               </button>
-              <button onClick={telecharger} className="h-[32px] px-[12px] rounded-[8px] bg-textColor text-newBgColorInner text-[13px] font-[600]">
+              <button onClick={telecharger} className="h-[32px] px-[12px] rounded-[6px] bg-[#111111] text-white text-[13px] font-[500] hover:bg-black">
                 Download
               </button>
-              <button onClick={vider} className="h-[32px] px-[12px] rounded-[8px] bg-[#d64545] text-white text-[13px] font-[600]">
+              <button onClick={vider} className="h-[32px] px-[12px] rounded-[6px] bg-white text-red-700 border border-red-200 text-[13px] font-[500] hover:bg-red-50">
                 Clean up
               </button>
             </>
@@ -135,7 +135,7 @@ export const SystemLogsComponent: FC = () => {
               ref={zone}
               readOnly
               value={texte || (filtre ? 'No line matches this filter.' : 'This log is empty.')}
-              className="flex-1 min-h-[55vh] w-full resize-none rounded-[10px] bg-newBgLineColor p-[12px] font-mono text-[12px] leading-[18px] outline-none"
+              className="flex-1 min-h-[55vh] w-full resize-none rounded-[6px] bg-black/[0.03] border border-black/10 p-[12px] font-mono text-[12px] leading-[18px] text-black/80 outline-none"
             />
           </div>
         ) : (

@@ -77,11 +77,11 @@ export const SystemStatusComponent: FC = () => {
   }, [data]);
 
   return (
-    <div className="flex flex-col gap-[16px] w-full max-w-[1100px] mx-auto">
+    <div className="flex flex-col gap-[24px] w-full">
       <div className="flex items-center gap-[12px]">
         <div className="flex flex-col flex-1">
-          <h1 className="text-[22px] font-[600]">System status</h1>
-          <div className="text-[13px] text-textItemBlur">
+          <h2 className="text-[18px] font-[500] text-black/90">Status</h2>
+          <div className="text-[14px] text-black/60">
             {data
               ? resume.error
                 ? `${resume.error} problem(s) need attention`
@@ -96,7 +96,7 @@ export const SystemStatusComponent: FC = () => {
           type="button"
           onClick={() => mutate()}
           disabled={isValidating}
-          className="h-[36px] px-[14px] rounded-[10px] border border-newBorder text-[13px] font-[600] hover:bg-newBgLineColor disabled:opacity-50"
+          className="h-[40px] px-[16px] rounded-[6px] bg-white border border-black/15 text-[14px] font-[500] text-black/90 hover:bg-black/[0.03] disabled:opacity-40"
         >
           {isValidating ? 'Checking…' : 'Check again'}
         </button>
@@ -104,22 +104,22 @@ export const SystemStatusComponent: FC = () => {
           type="button"
           onClick={copier}
           disabled={!data}
-          className="h-[36px] px-[14px] rounded-[10px] bg-textColor text-newBgColorInner text-[13px] font-[600] disabled:opacity-50"
+          className="h-[40px] px-[16px] rounded-[6px] bg-[#111111] text-white text-[14px] font-[500] hover:bg-black disabled:opacity-40"
         >
           Copy report
         </button>
       </div>
 
       <div className="flex gap-[16px] mobile:flex-col">
-        <div role="tablist" className="flex flex-col gap-[4px] w-[200px] mobile:w-full mobile:flex-row">
+        <div role="tablist" className="flex flex-col gap-[2px] w-[220px] mobile:w-full mobile:flex-row">
           {TABS.map((t) => (
             <button
               key={t.key}
               role="tab"
               aria-selected={tab === t.key}
               onClick={() => setTab(t.key)}
-              className={`text-start h-[36px] px-[12px] rounded-[10px] text-[14px] ${
-                tab === t.key ? 'bg-newBgLineColor font-[600]' : 'text-textItemBlur hover:bg-newBgLineColor'
+              className={`text-start h-[40px] px-[12px] rounded-[6px] text-[15px] ${
+                tab === t.key ? 'bg-black/[0.05] text-black/90 font-[500]' : 'text-black/70 hover:bg-black/[0.03]'
               }`}
             >
               {t.label}
@@ -127,7 +127,7 @@ export const SystemStatusComponent: FC = () => {
           ))}
         </div>
 
-        <div className="flex-1 min-w-0 rounded-[14px] border border-newBorder overflow-hidden">
+        <div className="flex-1 min-w-0 bg-white rounded-[8px] border border-black/10 overflow-hidden">
           {isLoading ? (
             <div className="p-[30px] flex justify-center"><LoadingComponent /></div>
           ) : error ? (
@@ -136,11 +136,11 @@ export const SystemStatusComponent: FC = () => {
             <table className="w-full text-[14px]">
               <tbody>
                 {data!.health.map((h) => (
-                  <tr key={h.key} className="border-b border-newBorder last:border-b-0 hover:bg-newBgLineColor">
-                    <td className="p-[14px] w-[230px] align-top"><Badge variant={h.variant}>{h.label}</Badge></td>
-                    <td className="p-[14px]">
+                  <tr key={h.key} className="border-b border-black/[0.06] last:border-b-0 hover:bg-black/[0.015]">
+                    <td className="px-[24px] py-[12px] w-[230px] align-top"><Badge variant={h.variant}>{h.label}</Badge></td>
+                    <td className="px-[24px] py-[12px]">
                       <div>{h.message}</div>
-                      {!!h.hint && <div className="text-[12px] text-textItemBlur mt-[2px] break-words">{h.hint}</div>}
+                      {!!h.hint && <div className="text-[13px] text-black/60 mt-[2px] break-words">{h.hint}</div>}
                     </td>
                   </tr>
                 ))}
@@ -150,9 +150,9 @@ export const SystemStatusComponent: FC = () => {
             <table className="w-full text-[14px]">
               <tbody>
                 {(tab === 'versions' ? data!.versions : data!.drivers).map((v) => (
-                  <tr key={v.label} className="border-b border-newBorder last:border-b-0 hover:bg-newBgLineColor">
-                    <td className="p-[14px] w-[230px] font-[600]">{v.label}</td>
-                    <td className="p-[14px] break-all tabular-nums">{v.value}</td>
+                  <tr key={v.label} className="border-b border-black/[0.06] last:border-b-0 hover:bg-black/[0.015]">
+                    <td className="px-[24px] py-[12px] w-[230px] font-[600]">{v.label}</td>
+                    <td className="px-[24px] py-[12px] break-all tabular-nums">{v.value}</td>
                   </tr>
                 ))}
               </tbody>

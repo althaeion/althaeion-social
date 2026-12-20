@@ -1,4 +1,5 @@
 'use client';
+import { Badge, Btn } from '@gitroom/frontend/components/mixpost/mixpost.kit';
 
 import React, {
   FC,
@@ -562,54 +563,121 @@ export const ListView = () => {
     );
   }
 
+  // ALTHAEION (20/12) — la vue liste reconstruite comme la page Posts de Mixpost : un tableau (selection, publication avec son
+  // image, compte, etat, heure, actions), une ligne par jour. Memes actions qu avant (editer, dupliquer, apercu, statistiques, supprimer).
+  const ETAT: Record<string, { texte: string; ton: 'neutral' | 'good' | 'warn' | 'bad' }> = {
+    QUEUE: { texte: 'Scheduled', ton: 'neutral' },
+    PUBLISHED: { texte: 'Published', ton: 'good' },
+    ERROR: { texte: 'Failed', ton: 'bad' },
+    DRAFT: { texte: 'Draft', ton: 'warn' },
+  };
   return (
     <div className="flex flex-col gap-[10px] flex-1 relative">
       {!!choisis.length && (
-        <div className="absolute z-[20] bottom-[16px] start-1/2 -translate-x-1/2 rtl:translate-x-1/2 flex items-center gap-[12px] rounded-[12px] border border-newTableBorder bg-newBgColorInner shadow-lg px-[14px] h-[48px] text-[14px]">
-          <span className="tabular-nums font-[600]">{choisis.length} selected</span>
-          <button type="button" onClick={() => setChoisis([])} className="h-[32px] px-[10px] rounded-[8px] hover:bg-boxFocused">Clear</button>
-          <button type="button" onClick={supprimerChoisis} className="h-[32px] px-[12px] rounded-[8px] bg-[#d64545] text-white font-[600]">Delete</button>
+        <div className="absolute z-[20] bottom-[16px] start-1/2 -translate-x-1/2 rtl:translate-x-1/2 flex items-center gap-[8px] rounded-[8px] border border-black/10 bg-white shadow-lg px-[16px] h-[52px] text-[14px]">
+          <span className="tabular-nums font-[500] me-[8px]">{choisis.length} selected</span>
+          <Btn small variant="quiet" onClick={() => setChoisis([])}>
+            Clear
+          </Btn>
+          <Btn small variant="danger" onClick={supprimerChoisis}>
+            Delete
+          </Btn>
         </div>
       )}
-      <div className="absolute start-0 top-0 w-full h-full flex flex-col overflow-auto scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor">
-        {groupedPosts.map(([dateKey, datePosts]) => (
-          <Fragment key={dateKey}>
-            <div className="text-center text-[14px] min-h-[21px] text-textColor font-[500] mt-[10px]">
-              {newDayjs(dateKey).format(isUSCitizen() ? 'dddd, MMMM D, YYYY' : 'dddd, D MMMM YYYY')}
-            </div>
-            <div className="flex flex-col gap-[10px] mb-[20px] px-[10px]">
-              {datePosts.map((post) => (
-                <div key={post.id} className="flex items-start gap-[8px]">
-                <input
-                  type="checkbox"
-                  aria-label="Select post"
-                  className="mt-[14px] w-[16px] h-[16px] shrink-0 cursor-pointer accent-current"
-                  checked={choisis.includes(post.group)}
-                  onChange={() => basculer(post.group)}
-                />
-                <div className="flex-1 min-w-0">
-                <CalendarItem
-                  key={post.id}
-                  display="day"
-                  isBeforeNow={false}
-                  date={newDayjs(post.publishDate)}
-                  state={post.state}
-                  statistics={openStatistics(post.id)}
-                  missingRelease={openMissingRelease(post.id)}
-                  editPost={editPost(post, false)}
-                  duplicatePost={editPost(post, true)}
-                  copyDebugJson={user?.isSuperAdmin ? copyDebugJson(post) : undefined}
-                  post={post}
-                  integrations={integrations}
-                  deletePost={deletePost(post)}
-                  showTime={true}
-                />
-                </div>
-                </div>
+      <div className="absolute start-0 top-0 w-full h-full overflow-auto pb-[80px]">
+        <div className="bg-white border border-black/10 rounded-[8px] overflow-hidden">
+          <table className="w-full text-[14px]">
+            <thead>
+              <tr className="border-b border-black/10 text-black/60 text-start">
+                <th className="w-[48px] px-[16px] py-[10px]">
+                  <span className="sr-only">Select</span>
+                </th>
+                <th className="text-start font-[500] py-[10px] pe-[16px]">Post</th>
+                <th className="text-start font-[500] py-[10px] pe-[16px]">Account</th>
+                <th className="text-start font-[500] py-[10px] pe-[16px]">Status</th>
+                <th className="text-start font-[500] py-[10px] pe-[16px]">Time</th>
+                <th className="py-[10px] pe-[16px]">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {groupedPosts.map(([dateKey, datePosts]) => (
+                <Fragment key={dateKey}>
+                  <tr className="bg-black/[0.02] border-b border-black/[0.06]">
+                    <td colSpan={6} className="px-[16px] py-[8px] text-[13px] font-[500] text-black/60">
+                      {newDayjs(dateKey).format(isUSCitizen() ? 'dddd, MMMM D, YYYY' : 'dddd, D MMMM YYYY')}
+                    </td>
+                  </tr>
+                  {datePosts.map((post) => {
+                    const image = premiereImagePost(post.image);
+                    const etat = ETAT[post.state] || { texte: post.state, ton: 'neutral' as const };
+                    return (
+                      <tr key={post.id} className="border-b border-black/[0.06] last:border-b-0 hover:bg-black/[0.015] align-top">
+                        <td className="px-[16px] py-[14px]">
+                          <input
+                            type="checkbox"
+                            aria-label="Select post"
+                            className="w-[16px] h-[16px] cursor-pointer accent-black"
+                            checked={choisis.includes(post.group)}
+                            onChange={() => basculer(post.group)}
+                          />
+                        </td>
+                        <td className="py-[12px] pe-[16px] max-w-[520px]">
+                          <button type="button" onClick={editPost(post, false)} className="flex items-start gap-[12px] text-start w-full group">
+                            {image && <img src={image} alt="" className="w-[44px] h-[44px] rounded-[6px] object-cover flex-none border border-black/10" />}
+                            <span className="line-clamp-2 leading-[1.45] text-black/90 group-hover:underline">
+                              {stripHtmlValidation('none', post.content, false, true, false) || t('no_content', 'no content')}
+                            </span>
+                          </button>
+                        </td>
+                        <td className="py-[12px] pe-[16px]">
+                          <span className="flex items-center gap-[8px] min-w-0">
+                            <span className="relative flex-none">
+                              <img className="w-[28px] h-[28px] rounded-full object-cover" src={post.integration.picture || '/no-picture.jpg'} alt="" />
+                              <img
+                                className="w-[14px] h-[14px] rounded-full absolute -bottom-[2px] -end-[2px] border border-white"
+                                src={`/icons/platforms/${post.integration?.providerIdentifier}.png`}
+                                alt={post.integration?.providerIdentifier}
+                              />
+                            </span>
+                            <span className="truncate text-black/80">{post.integration?.name}</span>
+                          </span>
+                        </td>
+                        <td className="py-[12px] pe-[16px]">
+                          <span title={post.state === 'ERROR' ? post.error || undefined : undefined}>
+                            <Badge tone={etat.ton}>{etat.texte}</Badge>
+                          </span>
+                        </td>
+                        <td className="py-[12px] pe-[16px] tabular-nums text-black/70 whitespace-nowrap">
+                          {newDayjs(post.publishDate).local().format(isUSCitizen() ? 'hh:mm A' : 'HH:mm')}
+                        </td>
+                        <td className="py-[8px] pe-[16px]">
+                          <div className="flex justify-end gap-[2px]">
+                            <Btn small variant="quiet" onClick={editPost(post, true)}>
+                              Duplicate
+                            </Btn>
+                            <Btn small variant="quiet" onClick={() => window.open('/p/' + post.id + '?share=true', '_blank')}>
+                              Preview
+                            </Btn>
+                            {post.releaseId && post.releaseId !== 'missing' && (
+                              <Btn small variant="quiet" onClick={openStatistics(post.id)}>
+                                Statistics
+                              </Btn>
+                            )}
+                            <Btn small variant="quiet" className="text-red-700 hover:text-red-800" onClick={deletePost(post)}>
+                              Delete
+                            </Btn>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </Fragment>
               ))}
-            </div>
-          </Fragment>
-        ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
