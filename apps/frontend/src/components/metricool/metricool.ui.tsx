@@ -345,7 +345,7 @@ export const Dropdown: FC<{
           <div className="fixed inset-0 z-[40]" onClick={() => setOpen(false)} />
           <div
             className={clsx(
-              'absolute top-[calc(100%+6px)] z-[41] oz-card rounded-[14px] oz-shadow border oz-line p-[5px] max-h-[420px] overflow-y-auto oz-scroll',
+              'absolute top-[calc(100%+6px)] z-[41] oz-card oz-menu rounded-[14px] p-[5px] max-h-[420px] overflow-y-auto oz-scroll shadow-[var(--oz-shadow-lift)]',
               align === 'end' ? 'end-0' : 'start-0'
             )}
             style={{ width }}

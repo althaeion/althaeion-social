@@ -33,6 +33,8 @@ const jakartaSans = Plus_Jakarta_Sans({
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
+  // ALTHAEION (20/12) : clair par defaut, sombre seulement si la personne l a choisi (plus d eclair sombre au chargement)
+  const modeOz = cookieStore.get('oz-mode')?.value === 'dark' ? 'dark' : 'light';
   const language = cookieStore.get(cookieName)?.value || fallbackLng;
   const Plausible = !!process.env.STRIPE_PUBLISHABLE_KEY
     ? PlausibleProvider
@@ -52,7 +54,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       </head>
       <ChangeDirClient />
       <body
-        className={clsx(jakartaSans.className, 'dark text-primary !bg-primary')}
+        className={clsx(jakartaSans.className, modeOz, 'text-primary !bg-primary')}
       >
         <VariableContextComponent
           storageProvider={
