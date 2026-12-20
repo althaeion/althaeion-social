@@ -1,14 +1,11 @@
 'use client';
 
 import useSWR from 'swr';
-import { useCallback, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Button } from '@gitroom/react/form/button';
-import { Input } from '@gitroom/react/form/input';
-import { Textarea } from '@gitroom/react/form/textarea';
+import { ActionSection, Badge, Btn, Chip, Empty, Field, MixpostPage, Panel, Table, Td, TextArea, TextInput } from '@gitroom/frontend/components/mixpost/mixpost.kit';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
-import clsx from 'clsx';
 
 const list = (value?: string | null): string[] => {
   try {
@@ -91,162 +88,114 @@ export const AdsComponent = () => {
     new Set((integrations?.integrations || []).map((i: any) => i.identifier).filter(Boolean))
   ) as string[];
 
+  // ALTHAEION (20/12) — Ads reconstruite comme une page de Mixpost : le brief dans une section « titre a gauche, panneau a
+  // droite », puis le tableau des campagnes ; les variantes s ouvrent sous leur ligne. Memes donnees, memes routes.
+  const libelle = (s: string) => (s || '').replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
+  const liste = campaigns || [];
+
   return (
-    <div className="flex flex-col gap-[16px]">
-      <h1 className="text-[24px]">Ads</h1>
-      <div className="text-[14px] text-customColor18">
-        A brief goes in, a matrix of variants comes out: every one takes a different angle at a
-        different stage of the funnel, so a test tells you which argument works rather than which
-        wording. Written in your brand voice, scored, and never published without you.
-      </div>
-
-      <div className="bg-sixth border border-customColor6 rounded-[4px] p-[24px] flex flex-col gap-[16px]">
-        <Input
-          disableForm={true}
-          label="Campaign name"
-          name="name"
-          value={brief.name}
-          onChange={(e: any) => setBrief({ ...brief, name: e.target.value })}
-        />
-
-        <div className="flex flex-col gap-[8px]">
-          <div className="text-[12px] uppercase tracking-[0.14em] text-customColor18">
-            Objective
-          </div>
-          <div className="flex flex-wrap gap-[8px]">
-            {(options?.objectives || []).map((objective: string) => (
-              <button
-                key={objective}
-                type="button"
-                onClick={() => setBrief({ ...brief, objective })}
-                className={clsx(
-                  'px-[12px] py-[6px] rounded-full text-[13px] border transition-colors',
-                  brief.objective === objective
-                    ? 'bg-forth border-forth text-white'
-                    : 'border-customColor6 text-customColor18'
-                )}
-              >
-                {objective.replace(/_/g, ' ')}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <Textarea
-          disableForm={true}
-          label="What you sell"
-          name="product"
-          value={brief.product}
-          onChange={(e: any) => setBrief({ ...brief, product: e.target.value })}
-        />
-        <Textarea
-          disableForm={true}
-          label="Who it is for"
-          name="audience"
-          value={brief.audience}
-          onChange={(e: any) => setBrief({ ...brief, audience: e.target.value })}
-        />
-        <Textarea
-          disableForm={true}
-          label="The offer"
-          name="offer"
-          value={brief.offer}
-          onChange={(e: any) => setBrief({ ...brief, offer: e.target.value })}
-        />
-
-        {platforms.length ? (
-          <div className="flex flex-col gap-[8px]">
-            <div className="text-[12px] uppercase tracking-[0.14em] text-customColor18">
-              Write for
-            </div>
+    <MixpostPage
+      description="A brief goes in, a matrix of variants comes out: each takes a different angle at a different stage of the funnel, so a test tells you which argument works. Written in your brand voice, scored, and never published without you."
+      large
+    >
+      <ActionSection title="New campaign" description="Describe what you sell, to whom, and the offer. The AI writes one variant per angle and stage, for each network you pick.">
+        <div className="flex flex-col gap-[20px]">
+          <Field label="Campaign name" htmlFor="ads-name">
+            <TextInput id="ads-name" value={brief.name} onChange={(e) => setBrief({ ...brief, name: e.target.value })} />
+          </Field>
+          <Field label="Objective">
             <div className="flex flex-wrap gap-[8px]">
-              {platforms.map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => togglePlatform(key)}
-                  className={clsx(
-                    'px-[12px] py-[6px] rounded-full text-[13px] border transition-colors',
-                    brief.platforms.includes(key)
-                      ? 'bg-forth border-forth text-white'
-                      : 'border-customColor6 text-customColor18'
-                  )}
-                >
-                  {key}
-                </button>
+              {(options?.objectives || []).map((objective: string) => (
+                <Chip key={objective} active={brief.objective === objective} onClick={() => setBrief({ ...brief, objective })}>
+                  {libelle(objective)}
+                </Chip>
               ))}
             </div>
-          </div>
-        ) : null}
-
-        <div>
-          <Button onClick={create} disabled={creating}>
-            {creating ? 'Writing variants...' : 'Generate variants'}
-          </Button>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-[10px]">
-        <div className="text-[18px]">Campaigns</div>
-        {!(campaigns || []).length ? (
-          <div className="text-[14px] text-customColor18">Nothing yet.</div>
-        ) : null}
-
-        {(campaigns || []).map((campaign: any) => (
-          <div
-            key={campaign.id}
-            className="bg-sixth border border-customColor6 rounded-[4px] p-[16px]"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-[16px]">{campaign.name}</div>
-                <div className="text-[12px] text-customColor18">
-                  {campaign.objective} · {campaign._count?.variants ?? 0} variants ·{' '}
-                  {campaign.status}
-                </div>
-              </div>
-              <Button
-                secondary={true}
-                onClick={() => setOpenId(openId === campaign.id ? null : campaign.id)}
-              >
-                {openId === campaign.id ? 'Hide' : 'Open'}
-              </Button>
-            </div>
-
-            {openId === campaign.id && open?.variants ? (
-              <div className="mt-[16px] flex flex-col gap-[10px]">
-                {open.variants.map((variant: any) => (
-                  <div
-                    key={variant.id}
-                    className="border border-customColor6 rounded-[4px] p-[12px]"
-                  >
-                    <div className="flex items-center gap-[8px] mb-[6px]">
-                      <span className="text-[11px] uppercase tracking-[0.12em] text-customColor18">
-                        {variant.platform} · {variant.angle.replace(/_/g, ' ')} · {variant.stage}
-                      </span>
-                      <span className="text-[11px] tabular-nums text-customColor18">
-                        {variant.score}/100
-                      </span>
-                    </div>
-                    <div className="text-[15px] mb-[4px]">{variant.headline}</div>
-                    <div className="text-[14px] text-customColor18 whitespace-pre-wrap">
-                      {variant.primary}
-                    </div>
-                    {variant.cta ? (
-                      <div className="text-[13px] mt-[6px]">{variant.cta}</div>
-                    ) : null}
-                    {list(variant.hashtags).length ? (
-                      <div className="text-[12px] text-customColor18 mt-[6px]">
-                        {list(variant.hashtags).map((h) => `#${h}`).join(' ')}
-                      </div>
-                    ) : null}
-                  </div>
+          </Field>
+          <Field label="What you sell" htmlFor="ads-product">
+            <TextArea id="ads-product" value={brief.product} onChange={(e) => setBrief({ ...brief, product: e.target.value })} />
+          </Field>
+          <Field label="Who it is for" htmlFor="ads-audience">
+            <TextArea id="ads-audience" value={brief.audience} onChange={(e) => setBrief({ ...brief, audience: e.target.value })} />
+          </Field>
+          <Field label="The offer" htmlFor="ads-offer">
+            <TextArea id="ads-offer" value={brief.offer} onChange={(e) => setBrief({ ...brief, offer: e.target.value })} />
+          </Field>
+          {platforms.length ? (
+            <Field label="Write for" help="Networks of your connected accounts.">
+              <div className="flex flex-wrap gap-[8px]">
+                {platforms.map((key) => (
+                  <Chip key={key} active={brief.platforms.includes(key)} onClick={() => togglePlatform(key)}>
+                    {key}
+                  </Chip>
                 ))}
               </div>
-            ) : null}
+            </Field>
+          ) : null}
+          <div className="flex justify-end">
+            <Btn onClick={create} disabled={creating}>
+              {creating ? 'Writing variants…' : 'Generate variants'}
+            </Btn>
           </div>
-        ))}
-      </div>
-    </div>
+        </div>
+      </ActionSection>
+
+      <Panel title="Campaigns" description={liste.length ? `${liste.length} campaign${liste.length > 1 ? 's' : ''}` : undefined} padding={false}>
+        {!liste.length ? (
+          <Empty title="No campaigns yet" text="Fill in the brief above and press Generate variants." />
+        ) : (
+          <Table head={['Name', 'Objective', 'Variants', 'Status', '']}>
+            {liste.map((campaign: any) => (
+              <React.Fragment key={campaign.id}>
+                <tr>
+                  <Td className="font-[500]">{campaign.name}</Td>
+                  <Td className="text-black/70">{libelle(campaign.objective)}</Td>
+                  <Td className="tabular-nums">{campaign._count?.variants ?? 0}</Td>
+                  <Td>
+                    <Badge>{libelle(campaign.status)}</Badge>
+                  </Td>
+                  <Td>
+                    <div className="flex justify-end">
+                      <Btn small variant="secondary" aria-expanded={openId === campaign.id} onClick={() => setOpenId(openId === campaign.id ? null : campaign.id)}>
+                        {openId === campaign.id ? 'Hide variants' : 'Open'}
+                      </Btn>
+                    </div>
+                  </Td>
+                </tr>
+                {openId === campaign.id && (
+                  <tr>
+                    <td colSpan={5} className="px-[24px] py-[16px] bg-black/[0.015]">
+                      {!open?.variants ? (
+                        <p className="text-[14px] text-black/60">Loading the variants…</p>
+                      ) : (
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-[12px]">
+                          {open.variants.map((variant: any) => (
+                            <article key={variant.id} className="bg-white border border-black/10 rounded-[8px] p-[16px] flex flex-col gap-[8px]">
+                              <div className="flex items-center gap-[8px] flex-wrap">
+                                <Badge>{variant.platform}</Badge>
+                                <span className="text-[12px] text-black/60">
+                                  {libelle(variant.angle)} · {libelle(variant.stage)}
+                                </span>
+                                <span className="ms-auto text-[12px] tabular-nums text-black/60">{variant.score}/100</span>
+                              </div>
+                              <h4 className="text-[15px] font-[500] text-black/90">{variant.headline}</h4>
+                              <p className="text-[14px] text-black/70 whitespace-pre-wrap leading-[1.55]">{variant.primary}</p>
+                              {variant.cta ? <p className="text-[13px] font-[500]">{variant.cta}</p> : null}
+                              {list(variant.hashtags).length ? (
+                                <p className="text-[12px] text-black/50">{list(variant.hashtags).map((h) => `#${h}`).join(' ')}</p>
+                              ) : null}
+                            </article>
+                          ))}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                )}
+              </React.Fragment>
+            ))}
+          </Table>
+        )}
+      </Panel>
+    </MixpostPage>
   );
 };

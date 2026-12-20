@@ -3,12 +3,9 @@
 import useSWR from 'swr';
 import { useCallback, useMemo, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Button } from '@gitroom/react/form/button';
-import { Input } from '@gitroom/react/form/input';
-import { Textarea } from '@gitroom/react/form/textarea';
+import { ActionSection, Btn, Chip, Field, MixpostPage, Table, Td, TextArea, TextInput } from '@gitroom/frontend/components/mixpost/mixpost.kit';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
-import clsx from 'clsx';
 
 interface BrandRow {
   name?: string | null;
@@ -135,157 +132,126 @@ export const BrandComponent = () => {
     return <LoadingComponent />;
   }
 
+  // ALTHAEION (20/12) — la page Brand reconstruite comme une page de Mixpost : bandeau (explication + Save), puis des
+  // sections « titre a gauche, panneau a droite » (ActionSection). Memes donnees et memes routes qu avant.
+  const enregistrer = (
+    <Btn onClick={save} disabled={saving}>
+      {saving ? 'Saving…' : 'Save'}
+    </Btn>
+  );
+
   return (
-    <div className="flex flex-col gap-[16px]">
-      <div className="flex items-center gap-[10px]">
-        <h1 className="text-[24px]">Brand</h1>
-        {brand?.analyzedAt ? (
-          <span className="text-[12px] text-customColor18">
-            read from your site on {new Date(brand.analyzedAt).toLocaleDateString()}
-          </span>
-        ) : null}
-      </div>
-
-      <div className="text-[14px] text-customColor18">
-        Everything the AI writes reads this first: posts, captions, ads and anything the
-        autopilot queues. Filling it in is the difference between copy that sounds like you and
-        copy that sounds like a model.
-      </div>
-
-      <div className="bg-sixth border border-customColor6 rounded-[4px] p-[24px] flex flex-col gap-[16px]">
-        <div className="flex gap-[10px] items-end">
-          <div className="flex-1">
-            <Input
-          disableForm={true}
-              label="Website"
-              name="website"
-              value={state.website}
-              onChange={(e: any) => set('website', e.target.value)}
-              placeholder="yourbrand.com"
-            />
-          </div>
-          <Button onClick={analyze} disabled={analyzing} secondary={true}>
-            {analyzing ? 'Reading your site...' : 'Fill from my site'}
-          </Button>
-        </div>
-
-        <Input
-          disableForm={true}
-          label="Brand name"
-          name="name"
-          value={state.name}
-          onChange={(e: any) => set('name', e.target.value)}
-        />
-
-        <Textarea
-          disableForm={true}
-          label="What it does"
-          name="description"
-          value={state.description}
-          onChange={(e: any) => set('description', e.target.value)}
-        />
-
-        <Textarea
-          disableForm={true}
-          label="Audience"
-          name="audience"
-          value={state.audience}
-          onChange={(e: any) => set('audience', e.target.value)}
-        />
-      </div>
-
-      <div className="bg-sixth border border-customColor6 rounded-[4px] p-[24px] flex flex-col gap-[16px]">
-        <div className="text-[18px]">Voice</div>
-        <div className="text-[13px] text-customColor18">
-          Dimensions marked &quot;one&quot; are mutually exclusive: picking a new value replaces
-          the old one.
-        </div>
-
-        {Object.entries(options?.groups || {}).map(([group, traits]) => {
-          const single = (options?.singleSelect || []).includes(group);
-          return (
-            <div key={group} className="flex flex-col gap-[8px]">
-              <div className="text-[12px] uppercase tracking-[0.14em] text-customColor18">
-                {group} {single ? '(one)' : ''}
-              </div>
-              <div className="flex flex-wrap gap-[8px]">
-                {(traits as string[]).map((trait) => {
-                  const active = (state.voice || []).includes(trait);
-                  return (
-                    <button
-                      key={trait}
-                      type="button"
-                      onClick={() => toggleTrait(group, trait, single)}
-                      className={clsx(
-                        'px-[12px] py-[6px] rounded-full text-[13px] border transition-colors',
-                        active
-                          ? 'bg-forth border-forth text-white'
-                          : 'border-customColor6 text-customColor18 hover:border-customColor21'
-                      )}
-                    >
-                      {trait.replace(/_/g, ' ')}
-                    </button>
-                  );
-                })}
-              </div>
+    <MixpostPage
+      description={
+        <>
+          Everything the AI writes reads this first: posts, captions, ads and anything the autopilot queues. Filling it in is
+          the difference between copy that sounds like you and copy that sounds like a model.
+          {brand?.analyzedAt ? (
+            <span className="block mt-[6px] text-[13px]">Read from your site on {new Date(brand.analyzedAt).toLocaleDateString()}.</span>
+          ) : null}
+        </>
+      }
+      actions={enregistrer}
+    >
+      <ActionSection title="Your brand" description="Start from your website: the AI reads it and fills in the profile. You can edit every field afterwards.">
+        <div className="flex flex-col gap-[20px]">
+          <Field label="Website" htmlFor="brand-website">
+            <div className="flex gap-[8px]">
+              <TextInput
+                id="brand-website"
+                value={state.website}
+                onChange={(e) => set('website', e.target.value)}
+                placeholder="yourbrand.com"
+              />
+              <Btn variant="secondary" onClick={analyze} disabled={analyzing}>
+                {analyzing ? 'Reading your site…' : 'Fill from my site'}
+              </Btn>
             </div>
-          );
-        })}
-      </div>
+          </Field>
+          <Field label="Brand name" htmlFor="brand-name">
+            <TextInput id="brand-name" value={state.name} onChange={(e) => set('name', e.target.value)} />
+          </Field>
+          <Field label="What it does" htmlFor="brand-description">
+            <TextArea id="brand-description" value={state.description} onChange={(e) => set('description', e.target.value)} />
+          </Field>
+          <Field label="Audience" htmlFor="brand-audience" help="Who you write for: the people who read your posts.">
+            <TextArea id="brand-audience" value={state.audience} onChange={(e) => set('audience', e.target.value)} />
+          </Field>
+        </div>
+      </ActionSection>
 
-      <div className="bg-sixth border border-customColor6 rounded-[4px] p-[24px] flex flex-col gap-[16px]">
-        <Input
-          disableForm={true}
-          label="Words it uses (comma separated)"
-          name="keywords"
-          value={(state.keywords || []).join(', ')}
-          onChange={(e: any) =>
-            set('keywords', e.target.value.split(',').map((s: string) => s.trim()).filter(Boolean))
-          }
-        />
-        <Input
-          disableForm={true}
-          label="Never use (comma separated)"
-          name="avoid"
-          value={(state.avoid || []).join(', ')}
-          onChange={(e: any) =>
-            set('avoid', e.target.value.split(',').map((s: string) => s.trim()).filter(Boolean))
-          }
-        />
-        <Input
-          disableForm={true}
-          label="Write in (language code)"
-          name="language"
-          value={state.language}
-          onChange={(e: any) => set('language', e.target.value)}
-        />
-      </div>
+      <ActionSection title="Voice" description="How your posts sound. Rows marked « one » take a single value: picking another replaces it.">
+        <div className="flex flex-col gap-[20px]">
+          {Object.entries(options?.groups || {}).map(([group, traits]) => {
+            const single = (options?.singleSelect || []).includes(group);
+            return (
+              <div key={group} className="flex flex-col gap-[10px]">
+                <div className="text-[13px] font-[500] text-black/60 capitalize">
+                  {group} {single ? '· one' : ''}
+                </div>
+                <div className="flex flex-wrap gap-[8px]">
+                  {(traits as string[]).map((trait) => (
+                    <Chip key={trait} active={(state.voice || []).includes(trait)} onClick={() => toggleTrait(group, trait, single)}>
+                      {trait.replace(/_/g, ' ')}
+                    </Chip>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+          {!Object.keys(options?.groups || {}).length && <p className="text-[14px] text-black/60">Loading the voice options…</p>}
+        </div>
+      </ActionSection>
+
+      <ActionSection title="Vocabulary" description="Words the AI should use, words it must never use, and the language it writes in.">
+        <div className="flex flex-col gap-[20px]">
+          <Field label="Words it uses" htmlFor="brand-keywords" help="Separate them with commas.">
+            <TextInput
+              id="brand-keywords"
+              value={(state.keywords || []).join(', ')}
+              onChange={(e) => set('keywords', e.target.value.split(',').map((x: string) => x.trim()).filter(Boolean))}
+            />
+          </Field>
+          <Field label="Never use" htmlFor="brand-avoid" help="Separate them with commas.">
+            <TextInput
+              id="brand-avoid"
+              value={(state.avoid || []).join(', ')}
+              onChange={(e) => set('avoid', e.target.value.split(',').map((x: string) => x.trim()).filter(Boolean))}
+            />
+          </Field>
+          <Field label="Writes in" htmlFor="brand-language" help="A language code, for example en, fr or es.">
+            <TextInput id="brand-language" className="max-w-[160px]" value={state.language} onChange={(e) => set('language', e.target.value)} />
+          </Field>
+        </div>
+      </ActionSection>
 
       {usage ? (
-        <div className="bg-sixth border border-customColor6 rounded-[4px] p-[24px]">
-          <div className="text-[18px] mb-[10px]">AI spend, last 30 days</div>
-          <div className="text-[28px] mb-[10px]">{usage.total} credits</div>
-          <div className="flex flex-col gap-[6px]">
-            {(usage.breakdown || []).map((row: any, i: number) => (
-              <div key={i} className="flex justify-between text-[13px] text-customColor18">
-                <span>
-                  {row.feature || row.kind} · {row.calls} calls
-                </span>
-                <span className="tabular-nums">{row.credits} credits</span>
+        <ActionSection title="AI spend" description="What the AI used over the last 30 days, by feature.">
+          <div className="flex flex-col gap-[16px]">
+            <div className="flex items-baseline gap-[8px]">
+              <span className="text-[32px] font-[600] tabular-nums leading-none">{usage.total}</span>
+              <span className="text-[14px] text-black/60">credits</span>
+            </div>
+            {(usage.breakdown || []).length ? (
+              <div className="-mx-[24px] -mb-[24px] border-t border-black/10">
+                <Table head={['Feature', 'Calls', 'Credits']}>
+                  {(usage.breakdown || []).map((row: any, i: number) => (
+                    <tr key={i}>
+                      <Td>{row.feature || row.kind}</Td>
+                      <Td className="tabular-nums">{row.calls}</Td>
+                      <Td className="tabular-nums">{row.credits}</Td>
+                    </tr>
+                  ))}
+                </Table>
               </div>
-            ))}
-            {!(usage.breakdown || []).length ? (
-              <div className="text-[13px] text-customColor18">Nothing spent yet.</div>
-            ) : null}
+            ) : (
+              <p className="text-[14px] text-black/60">Nothing spent yet.</p>
+            )}
           </div>
-        </div>
+        </ActionSection>
       ) : null}
 
-      <div>
-        <Button onClick={save} disabled={saving}>
-          {saving ? 'Saving...' : 'Save brand profile'}
-        </Button>
-      </div>
-    </div>
+      <div className="flex justify-end">{enregistrer}</div>
+    </MixpostPage>
   );
 };

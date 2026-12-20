@@ -1,27 +1,13 @@
 'use client';
 
 import useSWR from 'swr';
-import { useCallback, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Button } from '@gitroom/react/form/button';
-import { Input } from '@gitroom/react/form/input';
+import { Badge, Btn, Empty, MixpostPage, Panel, Table, Td, TextInput } from '@gitroom/frontend/components/mixpost/mixpost.kit';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
 import clsx from 'clsx';
 import { AutomationBuilder } from '@gitroom/frontend/components/automations/automation.builder';
-
-const STATUS_COLOR: Record<string, string> = {
-  ACTIVE: 'text-[#10b981]',
-  PAUSED: 'text-[#f59e0b]',
-  DRAFT: 'text-customColor18',
-};
-
-const RUN_COLOR: Record<string, string> = {
-  COMPLETED: 'text-[#10b981]',
-  FAILED: 'text-[#ef4444]',
-  RUNNING: 'text-customColor18',
-  PENDING: 'text-customColor18',
-};
 
 export const AutomationsComponent = () => {
   const fetch = useFetch();
@@ -101,147 +87,123 @@ export const AutomationsComponent = () => {
     return <LoadingComponent />;
   }
 
-  return (
-    <div className="flex flex-col gap-[16px]">
-      <h1 className="text-[24px]">Automations</h1>
-      <div className="text-[14px] text-customColor18">
-        Workflows that run on their own: a trigger, then steps that fetch a feed, call an API,
-        branch on a condition, wait, generate copy in your brand voice, and publish. Every run is
-        recorded step by step, so a failure reads like a stack trace instead of silence.
-      </div>
+  // ALTHAEION (20/12) — Automations reconstruite comme une page de Mixpost : bandeau (explication + creer), puis un panneau
+  // avec le tableau des workflows ; l editeur et les executions s ouvrent sous leur ligne. Memes donnees, memes routes.
+  const TON: Record<string, 'good' | 'warn' | 'neutral' | 'bad'> = { ACTIVE: 'good', PAUSED: 'warn', DRAFT: 'neutral', COMPLETED: 'good', FAILED: 'bad', RUNNING: 'neutral', PENDING: 'neutral' };
+  const libelle = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
+  const liste = automations || [];
 
-      <div className="bg-sixth border border-customColor6 rounded-[4px] p-[16px] flex gap-[10px] items-end">
-        <div className="flex-1">
-          <Input
-          disableForm={true}
-            label="New workflow"
-            name="newName"
+  return (
+    <MixpostPage
+      description="Workflows that run on their own: a trigger, then steps that fetch a feed, call an API, branch on a condition, wait, generate copy in your brand voice, and publish. Every run is recorded step by step."
+      actions={
+        <form
+          className="flex gap-[8px]"
+          onSubmit={(e) => {
+            e.preventDefault();
+            create();
+          }}
+        >
+          <TextInput
+            aria-label="New workflow name"
+            className="w-[260px]"
             value={newName}
-            onChange={(e: any) => setNewName(e.target.value)}
+            onChange={(e) => setNewName(e.target.value)}
             placeholder="Daily digest to LinkedIn"
           />
-        </div>
-        <Button onClick={create}>Create</Button>
-      </div>
-
-      {!(automations || []).length ? (
-        <div className="text-[14px] text-customColor18">No workflows yet.</div>
-      ) : null}
-
-      {(automations || []).map((automation: any) => (
-        <div
-          key={automation.id}
-          className="bg-sixth border border-customColor6 rounded-[4px] p-[16px]"
-        >
-          <div className="flex items-center justify-between gap-[10px]">
-            <div>
-              <div className="text-[16px]">{automation.name}</div>
-              <div className="text-[12px] text-customColor18">
-                <span className={STATUS_COLOR[automation.status] || ''}>{automation.status}</span>
-                {' · '}
-                {automation.triggerType.replace(/_/g, ' ').toLowerCase()}
-                {automation.nextRunAt
-                  ? ` · next ${new Date(automation.nextRunAt).toLocaleString()}`
-                  : ''}
-              </div>
-            </div>
-
-            <div className="flex gap-[8px]">
-              <Button
-                secondary={true}
-                disabled={busy === automation.id + 'run'}
-                onClick={() => act(automation.id, 'run')}
-              >
-                Run now
-              </Button>
-              {automation.status === 'ACTIVE' ? (
-                <Button
-                  secondary={true}
-                  disabled={busy === automation.id + 'pause'}
-                  onClick={() => act(automation.id, 'pause')}
-                >
-                  Pause
-                </Button>
-              ) : (
-                <Button
-                  disabled={busy === automation.id + 'activate'}
-                  onClick={() => act(automation.id, 'activate')}
-                >
-                  Activate
-                </Button>
-              )}
-              <Button
-                secondary={true}
-                onClick={() => setEditId(editId === automation.id ? null : automation.id)}
-              >
-                {editId === automation.id ? 'Close' : 'Edit'}
-              </Button>
-              <Button
-                secondary={true}
-                onClick={() => setOpenId(openId === automation.id ? null : automation.id)}
-              >
-                {openId === automation.id ? 'Hide runs' : 'Runs'}
-              </Button>
-            </div>
-          </div>
-
-          {editId === automation.id ? (
-            <AutomationBuilder
-              automation={automation}
-              onSaved={() => {
-                mutate();
-              }}
-            />
-          ) : null}
-
-          {openId === automation.id ? (
-            <div className="mt-[16px] flex flex-col gap-[8px]">
-              {!(runs || []).length ? (
-                <div className="text-[13px] text-customColor18">It has not run yet.</div>
-              ) : null}
-
-              {(runs || []).map((run: any) => (
-                <div key={run.id} className="border border-customColor6 rounded-[4px] p-[10px]">
-                  <div className="flex justify-between text-[12px]">
-                    <span className={RUN_COLOR[run.status] || ''}>{run.status}</span>
-                    <span className="text-customColor18">
-                      {new Date(run.createdAt).toLocaleString()}
-                    </span>
-                  </div>
-
-                  {run.error ? (
-                    <div className="text-[12px] text-[#ef4444] mt-[4px]">{run.error}</div>
-                  ) : null}
-
-                  <div className="mt-[6px] flex flex-col gap-[2px]">
-                    {(run.nodeRuns || []).map((node: any) => (
-                      <div
-                        key={node.id}
-                        className="flex items-center gap-[8px] text-[12px] text-customColor18"
-                      >
-                        <span
-                          className={clsx(
-                            'w-[6px] h-[6px] rounded-full',
-                            node.status === 'COMPLETED'
-                              ? 'bg-[#10b981]'
-                              : node.status === 'FAILED'
-                              ? 'bg-[#ef4444]'
-                              : 'bg-customColor18'
-                          )}
-                        />
-                        <span className="uppercase tracking-[0.1em]">{node.type}</span>
-                        {node.error ? (
-                          <span className="text-[#ef4444]">{node.error}</span>
-                        ) : null}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      ))}
-    </div>
+          <Btn type="submit" disabled={!newName.trim()}>
+            Create workflow
+          </Btn>
+        </form>
+      }
+      large
+    >
+      <Panel title="Workflows" description={liste.length ? `${liste.length} workflow${liste.length > 1 ? 's' : ''}` : undefined} padding={false}>
+        {!liste.length ? (
+          <Empty title="No workflows yet" text="Name your first workflow above and press Create workflow. It starts as a daily trigger you can shape in the editor." />
+        ) : (
+          <Table head={['Name', 'Status', 'Trigger', 'Next run', '']}>
+            {liste.map((automation: any) => (
+              <React.Fragment key={automation.id}>
+                <tr>
+                  <Td className="font-[500]">{automation.name}</Td>
+                  <Td>
+                    <Badge tone={TON[automation.status] || 'neutral'}>{libelle(automation.status)}</Badge>
+                  </Td>
+                  <Td className="text-black/70">{automation.triggerType.replace(/_/g, ' ').toLowerCase()}</Td>
+                  <Td className="text-black/70 tabular-nums">{automation.nextRunAt ? new Date(automation.nextRunAt).toLocaleString() : '—'}</Td>
+                  <Td>
+                    <div className="flex justify-end gap-[6px]">
+                      <Btn small variant="secondary" disabled={busy === automation.id + 'run'} onClick={() => act(automation.id, 'run')}>
+                        Run now
+                      </Btn>
+                      {automation.status === 'ACTIVE' ? (
+                        <Btn small variant="secondary" disabled={busy === automation.id + 'pause'} onClick={() => act(automation.id, 'pause')}>
+                          Pause
+                        </Btn>
+                      ) : (
+                        <Btn small disabled={busy === automation.id + 'activate'} onClick={() => act(automation.id, 'activate')}>
+                          Activate
+                        </Btn>
+                      )}
+                      <Btn small variant="quiet" aria-expanded={editId === automation.id} onClick={() => setEditId(editId === automation.id ? null : automation.id)}>
+                        {editId === automation.id ? 'Close editor' : 'Edit'}
+                      </Btn>
+                      <Btn small variant="quiet" aria-expanded={openId === automation.id} onClick={() => setOpenId(openId === automation.id ? null : automation.id)}>
+                        {openId === automation.id ? 'Hide runs' : 'Runs'}
+                      </Btn>
+                    </div>
+                  </Td>
+                </tr>
+                {editId === automation.id && (
+                  <tr>
+                    <td colSpan={5} className="px-[24px] pb-[24px] bg-black/[0.015]">
+                      <AutomationBuilder automation={automation} onSaved={() => mutate()} />
+                    </td>
+                  </tr>
+                )}
+                {openId === automation.id && (
+                  <tr>
+                    <td colSpan={5} className="px-[24px] py-[16px] bg-black/[0.015]">
+                      {!(runs || []).length ? (
+                        <p className="text-[14px] text-black/60">It has not run yet.</p>
+                      ) : (
+                        <div className="flex flex-col gap-[8px]">
+                          {(runs || []).map((run: any) => (
+                            <div key={run.id} className="bg-white border border-black/10 rounded-[6px] px-[16px] py-[12px] flex flex-col gap-[8px]">
+                              <div className="flex items-center justify-between gap-[12px]">
+                                <Badge tone={TON[run.status] || 'neutral'}>{libelle(run.status)}</Badge>
+                                <span className="text-[13px] text-black/60 tabular-nums">{new Date(run.createdAt).toLocaleString()}</span>
+                              </div>
+                              {run.error ? <p className="text-[13px] text-red-700">{run.error}</p> : null}
+                              <ol className="flex flex-col gap-[4px]">
+                                {(run.nodeRuns || []).map((node: any) => (
+                                  <li key={node.id} className="flex items-center gap-[8px] text-[13px] text-black/70">
+                                    <span
+                                      aria-hidden="true"
+                                      className={clsx(
+                                        'w-[7px] h-[7px] rounded-full',
+                                        node.status === 'COMPLETED' ? 'bg-green-600' : node.status === 'FAILED' ? 'bg-red-600' : 'bg-black/30'
+                                      )}
+                                    />
+                                    <span className="font-[500]">{node.type.charAt(0) + node.type.slice(1).toLowerCase()}</span>
+                                    <span className="text-black/50">{libelle(node.status || '')}</span>
+                                    {node.error ? <span className="text-red-700">{node.error}</span> : null}
+                                  </li>
+                                ))}
+                              </ol>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                )}
+              </React.Fragment>
+            ))}
+          </Table>
+        )}
+      </Panel>
+    </MixpostPage>
   );
 };

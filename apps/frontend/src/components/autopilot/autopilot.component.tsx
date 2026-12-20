@@ -3,11 +3,9 @@
 import useSWR from 'swr';
 import { useCallback, useMemo, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { Button } from '@gitroom/react/form/button';
-import { Input } from '@gitroom/react/form/input';
+import { ActionSection, Badge, Btn, Chip, Empty, Field, MixpostPage, Panel, Table, Td, TextInput } from '@gitroom/frontend/components/mixpost/mixpost.kit';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
-import clsx from 'clsx';
 
 const list = (value?: string | null): string[] => {
   try {
@@ -86,155 +84,107 @@ export const AutopilotComponent = () => {
   }
 
   const channels = integrations?.integrations || [];
+  const liste = (v: string) => v.split(',').map((s: string) => s.trim()).filter(Boolean);
 
+  // ALTHAEION (20/12) — Autopilot reconstruite comme une page de Mixpost : l etat et ses boutons dans le bandeau, les reglages en
+  // sections « titre a gauche, panneau a droite », puis le tableau des passages. Memes donnees, memes routes.
   return (
-    <div className="flex flex-col gap-[16px]">
-      <div className="flex items-center gap-[12px]">
-        <h1 className="text-[24px]">Autopilot</h1>
-        <span
-          className={clsx(
-            'px-[10px] py-[3px] rounded-full text-[12px]',
-            settings?.active ? 'bg-[#10b981] text-white' : 'bg-customColor6 text-customColor18'
-          )}
-        >
-          {settings?.active ? 'on' : 'off'}
-        </span>
-      </div>
-
-      <div className="text-[14px] text-customColor18">
-        Keeps the calendar filled without being asked. It counts what is already queued and only
-        tops up the gap, so a busy week costs nothing. It writes <strong>drafts</strong> unless you
-        turn that off, and it stops at a credit ceiling you set.
-      </div>
-
-      <div className="bg-sixth border border-customColor6 rounded-[4px] p-[24px] flex flex-col gap-[16px]">
-        <div className="flex flex-col gap-[8px]">
-          <div className="text-[12px] uppercase tracking-[0.14em] text-customColor18">
-            Channels to fill
-          </div>
+    <MixpostPage
+      description={
+        <>
+          Keeps the calendar filled without being asked. It counts what is already queued and only tops up the gap, so a busy week
+          costs nothing. It writes <strong className="font-[600] text-black/80">drafts</strong> unless you turn that off, and it stops
+          at a credit ceiling you set.
+        </>
+      }
+      actions={
+        <>
+          <Badge tone={settings?.active ? 'good' : 'neutral'}>{settings?.active ? 'On' : 'Off'}</Badge>
+          <Btn variant="secondary" onClick={toggleActive}>
+            {settings?.active ? 'Switch off' : 'Switch on'}
+          </Btn>
+          <Btn onClick={save} disabled={saving}>
+            {saving ? 'Saving…' : 'Save'}
+          </Btn>
+        </>
+      }
+    >
+      <ActionSection title="Channels" description="The accounts the autopilot keeps filled.">
+        {channels.length ? (
           <div className="flex flex-wrap gap-[8px]">
             {channels.map((integration: any) => {
               const active = state.integrations.includes(integration.id);
               return (
-                <button
+                <Chip
                   key={integration.id}
-                  type="button"
+                  active={active}
                   onClick={() =>
-                    set(
-                      'integrations',
-                      active
-                        ? state.integrations.filter((i: string) => i !== integration.id)
-                        : [...state.integrations, integration.id]
-                    )
+                    set('integrations', active ? state.integrations.filter((i: string) => i !== integration.id) : [...state.integrations, integration.id])
                   }
-                  className={clsx(
-                    'px-[12px] py-[6px] rounded-full text-[13px] border transition-colors',
-                    active
-                      ? 'bg-forth border-forth text-white'
-                      : 'border-customColor6 text-customColor18'
-                  )}
                 >
                   {integration.name}
-                </button>
+                </Chip>
               );
             })}
-            {!channels.length ? (
-              <div className="text-[13px] text-customColor18">Connect a channel first.</div>
-            ) : null}
+          </div>
+        ) : (
+          <p className="text-[14px] text-black/60">Connect an account first, from the calendar.</p>
+        )}
+      </ActionSection>
+
+      <ActionSection title="Schedule" description="How many posts it aims for, how far ahead it fills, and at what times.">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-[20px]">
+          <Field label="Posts per week" htmlFor="ap-week">
+            <TextInput id="ap-week" type="number" min={0} value={String(state.postsPerWeek)} onChange={(e) => set('postsPerWeek', Number(e.target.value))} />
+          </Field>
+          <Field label="Days ahead" htmlFor="ap-days">
+            <TextInput id="ap-days" type="number" min={1} value={String(state.horizonDays)} onChange={(e) => set('horizonDays', Number(e.target.value))} />
+          </Field>
+          <div className="sm:col-span-2">
+            <Field label="Time slots" htmlFor="ap-slots" help="Separate them with commas, for example 09:30, 17:00.">
+              <TextInput id="ap-slots" value={state.slots.join(', ')} onChange={(e) => set('slots', liste(e.target.value))} />
+            </Field>
           </div>
         </div>
+      </ActionSection>
 
-        <Input
-          disableForm={true}
-          label="Posts per week"
-          name="postsPerWeek"
-          type="number"
-          value={String(state.postsPerWeek)}
-          onChange={(e: any) => set('postsPerWeek', Number(e.target.value))}
-        />
+      <ActionSection title="Topics" description="It rotates through these subjects, in your brand voice.">
+        <Field label="Topics" htmlFor="ap-topics" help="Separate them with commas.">
+          <TextInput id="ap-topics" value={state.topics.join(', ')} onChange={(e) => set('topics', liste(e.target.value))} />
+        </Field>
+      </ActionSection>
 
-        <Input
-          disableForm={true}
-          label="Fill this many days ahead"
-          name="horizonDays"
-          type="number"
-          value={String(state.horizonDays)}
-          onChange={(e: any) => set('horizonDays', Number(e.target.value))}
-        />
-
-        <Input
-          disableForm={true}
-          label="Time slots (comma separated, e.g. 09:30, 17:00)"
-          name="slots"
-          value={state.slots.join(', ')}
-          onChange={(e: any) =>
-            set('slots', e.target.value.split(',').map((s: string) => s.trim()).filter(Boolean))
-          }
-        />
-
-        <Input
-          disableForm={true}
-          label="Topics it rotates through (comma separated)"
-          name="topics"
-          value={state.topics.join(', ')}
-          onChange={(e: any) =>
-            set('topics', e.target.value.split(',').map((s: string) => s.trim()).filter(Boolean))
-          }
-        />
-
-        <Input
-          disableForm={true}
-          label="Weekly credit ceiling (0 = no ceiling)"
-          name="weeklyCreditCap"
-          type="number"
-          value={String(state.weeklyCreditCap)}
-          onChange={(e: any) => set('weeklyCreditCap', Number(e.target.value))}
-        />
-
-        <label className="flex items-center gap-[10px] cursor-pointer">
-          <input
-            type="checkbox"
-            checked={!!state.autoApprove}
-            onChange={(e) => set('autoApprove', e.target.checked)}
-          />
-          <span className="text-[14px]">
-            Publish without review
-            <span className="text-customColor18">
-              {' '}
-              — off by default. With this on, posts go out unattended.
+      <ActionSection title="Limits" description="What it may spend and whether anything leaves without you.">
+        <div className="flex flex-col gap-[20px]">
+          <Field label="Weekly credit ceiling" htmlFor="ap-cap" help="0 means no ceiling.">
+            <TextInput id="ap-cap" type="number" min={0} className="max-w-[200px]" value={String(state.weeklyCreditCap)} onChange={(e) => set('weeklyCreditCap', Number(e.target.value))} />
+          </Field>
+          <label className="flex items-start gap-[12px] cursor-pointer">
+            <input type="checkbox" className="mt-[3px] w-[16px] h-[16px] accent-black" checked={!!state.autoApprove} onChange={(e) => set('autoApprove', e.target.checked)} />
+            <span className="text-[14px] text-black/90">
+              Publish without review
+              <span className="block text-[13px] text-black/60">Off by default. With this on, posts go out unattended.</span>
             </span>
-          </span>
-        </label>
-
-        <div className="flex gap-[10px]">
-          <Button onClick={save} disabled={saving}>
-            {saving ? 'Saving...' : 'Save'}
-          </Button>
-          <Button secondary={true} onClick={toggleActive}>
-            {settings?.active ? 'Switch off' : 'Switch on'}
-          </Button>
+          </label>
         </div>
-      </div>
+      </ActionSection>
 
-      <div className="bg-sixth border border-customColor6 rounded-[4px] p-[24px]">
-        <div className="text-[18px] mb-[10px]">Recent passes</div>
+      <Panel title="Recent passes" padding={false}>
         {!(runs || []).length ? (
-          <div className="text-[13px] text-customColor18">It has not run yet.</div>
-        ) : null}
-        <div className="flex flex-col gap-[6px]">
-          {(runs || []).map((run: any) => (
-            <div key={run.id} className="flex justify-between text-[13px]">
-              <span className="text-customColor18">
-                {new Date(run.createdAt).toLocaleString()}
-              </span>
-              <span>
-                {run.created} created · {run.skipped} already queued
-                {run.error ? ` · ${run.error}` : ''}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+          <Empty title="It has not run yet" text="Switch it on and it checks the calendar on its own." />
+        ) : (
+          <Table head={['When', 'Created', 'Already queued', 'Problem']}>
+            {(runs || []).map((run: any) => (
+              <tr key={run.id}>
+                <Td className="tabular-nums text-black/70">{new Date(run.createdAt).toLocaleString()}</Td>
+                <Td className="tabular-nums">{run.created}</Td>
+                <Td className="tabular-nums">{run.skipped}</Td>
+                <Td className={run.error ? 'text-red-700' : 'text-black/40'}>{run.error || '—'}</Td>
+              </tr>
+            ))}
+          </Table>
+        )}
+      </Panel>
+    </MixpostPage>
   );
 };
