@@ -129,8 +129,9 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
   const params = useSearchParams();
 
   const ongletUrl = (['calendar', 'list', 'autolists'].includes(params?.get('tab') || '') ? params?.get('tab') : '') as '' | 'calendar' | 'list' | 'autolists';
-  const [onglet, setOnglet] = useState<'calendar' | 'list' | 'autolists'>(ongletUrl || (display === 'list' ? 'list' : 'calendar'));
-  const [vue, setVue] = useState<'day' | 'week' | 'month'>(display === 'list' ? 'week' : (display as any) || 'week');
+  // sans ?tab=, c est le calendrier (la colonne l indique comme page par defaut), meme si la liste etait ouverte la derniere fois
+  const [onglet, setOnglet] = useState<'calendar' | 'list' | 'autolists'>(ongletUrl || 'calendar');
+  const [vue, setVue] = useState<'day' | 'week' | 'month'>(['day', 'week', 'month'].includes(display) ? (display as any) : 'week');
   const [canaux, setCanaux] = useState(false);
   const [meilleur, setMeilleur] = useState<string>('');
   const [recherche, setRecherche] = useState('');
@@ -146,6 +147,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
 
   useEffect(() => {
     if (ongletUrl && ongletUrl !== onglet) changerOnglet(ongletUrl);
+    else if (!ongletUrl && display === 'list') aller('week', dayjs());
   }, [ongletUrl]);
 
   useEffect(() => {
@@ -247,7 +249,7 @@ export const PlanningPage: FC<{ channelsPanel: ReactNode; addChannel: () => void
 
       {onglet !== 'autolists' && (
         <div className="flex items-center gap-[10px] flex-wrap">
-          <SearchInput value={recherche} onChange={setRecherche} className="w-[200px]" />
+          <SearchInput value={recherche} onChange={setRecherche} className="!w-[220px] flex-none" />
           {onglet === 'calendar' && (
             <>
               <ToolButton onClick={() => aller(vue, dayjs())}>{maintenant}</ToolButton>

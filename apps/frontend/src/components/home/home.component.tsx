@@ -227,7 +227,8 @@ export const HomeComponent: FC = () => {
               <ellipse cx="8.2" cy="12" rx="4.2" ry="6.2" />
               <ellipse cx="15.8" cy="12" rx="4.2" ry="6.2" />
             </svg>
-            Social Media
+            {/* pas le nom de l outil ici : la fenetre d Althaeion le porte deja (regle du 27/11) */}
+            Overview
           </div>
           <div className="text-[11.5px] opacity-90 flex gap-[18px]">
             <span>{maintenant.format('dddd')}</span>
