@@ -21,9 +21,10 @@ const TABS = [
 ] as const;
 
 const PASTILLE: Record<Variant, string> = {
-  success: 'bg-[#1f9d55]/15 text-[#1f9d55]',
-  warning: 'bg-[#d98a00]/15 text-[#b87500]',
-  error: 'bg-[#d64545]/15 text-[#d64545]',
+  // 20/12 : couleurs foncees pour un contraste d au moins 4,5:1 sur leur fond (audit : le vert etait a 2,95).
+  success: 'bg-[#1f9d55]/15 text-[#15693a]',
+  warning: 'bg-[#d98a00]/15 text-[#8a5300]',
+  error: 'bg-[#d64545]/15 text-[#b42318]',
 };
 
 const Badge: FC<{ variant: Variant; children: React.ReactNode }> = ({ variant, children }) => (
