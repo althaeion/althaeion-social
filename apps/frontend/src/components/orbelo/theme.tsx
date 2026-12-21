@@ -66,7 +66,9 @@ select.oz-field{padding-right:28px}
 .mantine-Modal-overlay{background:rgba(0,0,0,.32)!important;backdrop-filter:none!important}
 /* reglages : les panneaux de l outil d origine deviennent des cartes douces, sans titre en double */
 [data-oz-reglages] h3.text-\\[20px\\]:first-child{display:none}
-[data-oz-reglages] .border{border-color:var(--oz-line)!important}
+/* 21/12 : comme l appli, des cartes sans filet, une ombre douce */
+[data-oz-reglages] .border{border-color:transparent!important}
+[data-oz-reglages] [class*="rounded-[4px]"].border,[data-oz-reglages] [class*="rounded-[8px]"].border{box-shadow:var(--oz-shadow)}
 [data-oz-reglages] [class*="rounded-[4px]"],[data-oz-reglages] [class*="rounded-[8px]"]{border-radius:16px!important}
 [data-oz-reglages] select,[data-oz-reglages] input:not([type=checkbox]):not([type=radio]){border-radius:12px!important;background:var(--oz-soft)!important;border-color:transparent!important}
 .oz-toast{background:var(--oz-inv);color:var(--oz-oninv);box-shadow:var(--oz-shadow-lift);animation:oz-fondu .24s var(--oz-ease-out) both}
