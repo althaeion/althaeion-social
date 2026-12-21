@@ -58,6 +58,17 @@ export const useSections = (): Section[] => {
   ];
 };
 
+/* icones fines au trait, comme celles de l appli (plus de glyphes ☀ ☾ ‹ ›) */
+const Trait: FC<{ children: ReactNode }> = ({ children }) => (
+  <svg className="oz-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {children}
+  </svg>
+);
+const IcoSoleil = () => (<Trait><circle cx="8" cy="8" r="2.8" /><path d="M8 1.6v1.3M8 13.1v1.3M1.6 8h1.3M13.1 8h1.3M3.5 3.5l.9.9M11.6 11.6l.9.9M3.5 12.5l.9-.9M11.6 4.4l.9-.9" /></Trait>);
+const IcoLune = () => (<Trait><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8Z" /></Trait>);
+const IcoGauche = () => (<Trait><path d="M9.8 3.6 5.4 8l4.4 4.4" /></Trait>);
+const IcoDroite = () => (<Trait><path d="M6.2 3.6 10.6 8l-4.4 4.4" /></Trait>);
+
 const Vignette: FC<{ i: number; taille?: number }> = ({ i, taille = 22 }) => (
   <span
     className="shrink-0 rounded-[6px] shadow-[inset_0_0_0_1px_rgba(255,255,255,.25)]"
@@ -183,7 +194,7 @@ export const OzShell: FC<{ children: ReactNode }> = ({ children }) => {
                   className={clsx(
                     'flex items-center gap-[10px] h-[36px] rounded-[12px] transition-[background-color,box-shadow] duration-200',
                     replie ? 'justify-center px-0' : 'px-[8px]',
-                    actif ? 'oz-card oz-shadow' : 'oz-hover'
+                    actif ? 'oz-soft2 oz-ink font-[500]' : 'oz-hover'
                   )}
                 >
                   <Vignette i={n} />
@@ -214,16 +225,16 @@ export const OzShell: FC<{ children: ReactNode }> = ({ children }) => {
           {!visibles.length && <div className="px-[10px] py-[8px] text-[12px] oz-muted">No page matches “{recherche}”.</div>}
         </nav>
 
-        <div className={clsx('pt-[8px] pb-[12px] flex flex-col gap-[10px] border-t oz-line', replie ? 'px-[10px]' : 'px-[12px]')}>
+        <div className={clsx('pt-[8px] pb-[12px] flex flex-col gap-[10px]', replie ? 'px-[10px]' : 'px-[12px]')}>
           {replie ? (
             <button type="button" className="oz-icon-btn mx-auto" onClick={() => setSombre(!sombre)} aria-label={sombre ? 'Light mode' : 'Dark mode'}>
-              {sombre ? '☀' : '☾'}
+              {sombre ? <IcoSoleil /> : <IcoLune />}
             </button>
           ) : (
-            <div className="grid grid-cols-2 gap-[4px] p-[3px] rounded-[10px] oz-soft2" role="radiogroup" aria-label="Appearance">
+            <div className="grid grid-cols-2 gap-[2px] p-[2px] rounded-[9px] oz-soft" role="radiogroup" aria-label="Appearance">
               {[
-                { v: false, l: 'Light', i: '☀' },
-                { v: true, l: 'Dark', i: '☾' },
+                { v: false, l: 'Light', i: <IcoSoleil /> },
+                { v: true, l: 'Dark', i: <IcoLune /> },
               ].map((x) => (
                 <button
                   key={x.l}
@@ -231,7 +242,7 @@ export const OzShell: FC<{ children: ReactNode }> = ({ children }) => {
                   role="radio"
                   aria-checked={sombre === x.v}
                   onClick={() => setSombre(x.v)}
-                  className={clsx('h-[28px] rounded-[8px] text-[11.5px] flex items-center justify-center gap-[6px] transition-colors', sombre === x.v ? 'oz-card oz-ink oz-shadow' : 'oz-muted')}
+                  className={clsx('h-[28px] rounded-[8px] text-[11.5px] flex items-center justify-center gap-[6px] transition-colors', sombre === x.v ? 'oz-seg-on oz-ink' : 'oz-muted')}
                 >
                   <span aria-hidden>{x.i}</span>
                   {x.l}
@@ -257,9 +268,9 @@ export const OzShell: FC<{ children: ReactNode }> = ({ children }) => {
         <div key={(section?.path || '') + (sous?.cle || '')} className="flex-1 min-w-0 flex flex-col pb-[76px] oz-entre">{children}</div>
 
         {/* pastille flottante */}
-        <div className="fixed bottom-[18px] z-[35] -translate-x-1/2 oz-card oz-shadow rounded-full h-[40px] ps-[6px] pe-[6px] flex items-center gap-[8px]" style={{ left: `calc(50% + ${replie ? 39 : 131}px)` }} data-testid="oz-crumb">
+        <div className="fixed bottom-[18px] z-[35] -translate-x-1/2 oz-card oz-shadow-lift rounded-full h-[42px] ps-[6px] pe-[6px] flex items-center gap-[8px]" style={{ left: `calc(50% + ${replie ? 39 : 131}px)` }} data-testid="oz-crumb">
           <button type="button" className="oz-icon-btn !w-[28px] !h-[28px]" onClick={() => aller(-1)} aria-label="Previous page" title="Previous page (Alt+←)">
-            ‹
+            <IcoGauche />
           </button>
           <Vignette i={Math.max(0, i)} taille={18} />
           <span className="text-[12px] oz-muted">Social Media</span>
@@ -268,7 +279,7 @@ export const OzShell: FC<{ children: ReactNode }> = ({ children }) => {
           <span className="oz-kbd">←</span>
           <span className="oz-kbd">→</span>
           <button type="button" className="oz-icon-btn !w-[28px] !h-[28px]" onClick={() => aller(1)} aria-label="Next page" title="Next page (Alt+→)">
-            ›
+            <IcoDroite />
           </button>
         </div>
       </main>

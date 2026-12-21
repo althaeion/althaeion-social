@@ -113,12 +113,12 @@ export const StatisticsModal: FC<{
                   const color = colorVariants[index % colorVariants.length];
                   return (
                     <div key={`analytics-${index}`} className="group">
-                      <div className="flex flex-col h-full bg-newTableHeader border border-newTableBorder rounded-[12px] overflow-hidden transition-all duration-200 hover:border-[#1d1c1a]/50">
+                      <div className="flex flex-col h-full bg-newTableHeader border border-newTableBorder rounded-[12px] overflow-hidden transition-all duration-200 hover:border-[#1d1d1f]/50">
                         <div className="flex items-center justify-between px-[16px] pt-[14px] pb-[8px]">
                           <div className="flex items-center gap-[10px]">
                             <div
                               className={`w-[8px] h-[8px] rounded-full ${
-                                color === 'purple' ? 'bg-[#1d1c1a]' : ''
+                                color === 'purple' ? 'bg-[#1d1d1f]' : ''
                               } ${color === 'green' ? 'bg-[#32d583]' : ''} ${
                                 color === 'blue' ? 'bg-[#1d9bf0]' : ''
                               }`}

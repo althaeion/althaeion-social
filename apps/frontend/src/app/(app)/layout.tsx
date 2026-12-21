@@ -34,7 +34,9 @@ const jakartaSans = Plus_Jakarta_Sans({
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
   // ALTHAEION (20/12) : clair par defaut, sombre seulement si la personne l a choisi (plus d eclair sombre au chargement)
-  const modeOz = cookieStore.get('oz-mode')?.value === 'dark' ? 'dark' : 'light';
+  // 21/12 : sans choix de la personne, aucune classe : le theme de l ordinateur s applique des le premier rendu (theme.tsx)
+  const choixOz = cookieStore.get('oz-mode')?.value;
+  const modeOz = choixOz === 'dark' || choixOz === 'light' ? choixOz : '';
   const language = cookieStore.get(cookieName)?.value || fallbackLng;
   const Plausible = !!process.env.STRIPE_PUBLISHABLE_KEY
     ? PlausibleProvider

@@ -957,7 +957,7 @@ export const CalendarColumn: FC<{
       <div
         className={clsx(
           'relative flex flex-col flex-1 text-white rounded-[8px] min-h-[70px]',
-          canDrop && 'border border-[#1d1c1a]'
+          canDrop && 'border border-[#1d1d1f]'
         )}
       >
         <div

@@ -162,7 +162,7 @@ export const TagsComponentInner: FC<{
       ref={ref}
       className={clsx(
         'border rounded-[8px] justify-center flex items-center relative h-[44px] text-[15px] font-[600] select-none',
-        isOpen ? 'border-[#1d1c1a]' : 'border-newTextColor/10'
+        isOpen ? 'border-[#1d1d1f]' : 'border-newTextColor/10'
       )}
     >
       <div
@@ -243,7 +243,7 @@ export const TagsComponentInner: FC<{
           ))}
           <div
             onClick={addTag}
-            className="cursor-pointer gap-[8px] flex w-full h-[34px] rounded-[8px] mt-[12px] px-[16px] justify-center items-center bg-[#1d1c1a] text-white"
+            className="cursor-pointer gap-[8px] flex w-full h-[34px] rounded-[8px] mt-[12px] px-[16px] justify-center items-center bg-[#1d1d1f] text-white"
           >
             <div>
               <PlusIcon />
@@ -267,7 +267,7 @@ const Check: FC<{ value: boolean; onChange: (value: boolean) => void }> = ({
       onClick={() => onChange(!value)}
       className={clsx(
         'text-[10px] font-[500] text-center flex border border-btnSimple rounded-[6px] min-w-[20px] min-h-[20px] w-[20px] h-[20px] justify-center items-center',
-        value && 'bg-[#1d1c1a]'
+        value && 'bg-[#1d1d1f]'
       )}
     >
       {value ? <CheckmarkIcon className="text-white" /> : ''}

@@ -89,7 +89,7 @@ export const DelayComponent: FC<{
         }
         className={clsx(
           'cursor-pointer flex items-center gap-[4px]',
-          currentDelay > 0 && 'bg-[#1d1c1a] text-white rounded-full'
+          currentDelay > 0 && 'bg-[#1d1d1f] text-white rounded-full'
         )}
       >
         <DelayIcon />
@@ -103,7 +103,7 @@ export const DelayComponent: FC<{
                 key={option.value}
                 className={clsx(
                   'h-[32px] flex items-center justify-center rounded-[4px] cursor-pointer hover:bg-newBgColor text-[13px]',
-                  currentDelay === option.value && 'bg-[#1d1c1a] text-white hover:bg-[#1d1c1a]'
+                  currentDelay === option.value && 'bg-[#1d1d1f] text-white hover:bg-[#1d1d1f]'
                 )}
               >
                 {option.label}
@@ -120,8 +120,8 @@ export const DelayComponent: FC<{
                 onClick={(e) => e.stopPropagation()}
                 placeholder="Custom min"
                 className={clsx(
-                  'flex-1 w-full h-[32px] px-[8px] rounded-[4px] bg-newBgColor border text-[13px] outline-none focus:border-[#1d1c1a]',
-                  isCustomDelay ? 'border-[#1d1c1a]' : 'border-newTextColor/10'
+                  'flex-1 w-full h-[32px] px-[8px] rounded-[4px] bg-newBgColor border text-[13px] outline-none focus:border-[#1d1d1f]',
+                  isCustomDelay ? 'border-[#1d1d1f]' : 'border-newTextColor/10'
                 )}
               />
               <button
@@ -133,7 +133,7 @@ export const DelayComponent: FC<{
                     setCustomValue('');
                   }
                 }}
-                className="h-[32px] px-[10px] rounded-[4px] bg-[#1d1c1a] text-white text-[12px] font-[600] hover:bg-[#1d1c1a]/80"
+                className="h-[32px] px-[10px] rounded-[4px] bg-[#1d1d1f] text-white text-[12px] font-[600] hover:bg-[#1d1d1f]/80"
               >
                 Set
               </button>

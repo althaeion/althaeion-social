@@ -59,7 +59,7 @@ export const SelectCustomer: FC<{
         onClick={openClose}
         className={clsx(
           'relative z-[20] cursor-pointer h-[42px] rounded-[8px] pl-[16px] pr-[12px] gap-[8px] border flex items-center',
-          open ? 'border-[#1d1c1a]' : 'border-newColColor'
+          open ? 'border-[#1d1d1f]' : 'border-newColColor'
         )}
       >
         <div>
