@@ -13,9 +13,9 @@ export const OZ_CSS = `
   --oz-good:#248a3d;--oz-bad:#d70015;--oz-warn:#a05a00;--oz-today:rgba(118,118,128,.1);--oz-past:rgba(118,118,128,.04);--oz-ease:cubic-bezier(.22,1,.36,1);--oz-ease-out:cubic-bezier(.16,1,.3,1);
   background:var(--oz-bg);color:var(--oz-ink);font-feature-settings:"ss01","cv11";-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 :root:root body.dark,.oz.oz-sombre{--oz-bg:#000000;--oz-side:#1e1e20;--oz-card:#1c1c1e;--oz-soft:rgba(118,118,128,.16);--oz-soft2:rgba(118,118,128,.26);--oz-ink:#f5f5f7;--oz-ink2:#d1d1d6;--oz-muted:#98989d;--oz-faint:#7c7c80;--oz-line:rgba(84,84,88,.4);--oz-line2:rgba(84,84,88,.6);--oz-inv:#f5f5f7;--oz-oninv:#1d1d1f;--oz-hover:rgba(118,118,128,.2);
-  --oz-shadow:0 8px 32px rgba(0,0,0,.5),0 0 0 .5px rgba(255,255,255,.08);--oz-shadow-lift:0 12px 40px rgba(0,0,0,.6),0 0 0 .5px rgba(255,255,255,.1);--oz-good:#30d158;--oz-bad:#ff453a;--oz-warn:#ffd60a;--oz-today:rgba(118,118,128,.22);--oz-past:rgba(118,118,128,.06)}
+  --oz-shadow:0 8px 32px rgba(0,0,0,.5),0 0 0 .5px rgba(255,255,255,.08);--oz-shadow-lift:0 12px 40px rgba(0,0,0,.6),0 0 0 .5px rgba(255,255,255,.1);--oz-good:#30d158;--oz-bad:#ff453a;--oz-warn:#ffd60a;--oz-today:rgba(118,118,128,.14);--oz-past:rgba(118,118,128,.06)}
 @media (prefers-color-scheme:dark){:root:root body:not(.light):not(.dark){--oz-bg:#000000;--oz-side:#1e1e20;--oz-card:#1c1c1e;--oz-soft:rgba(118,118,128,.16);--oz-soft2:rgba(118,118,128,.26);--oz-ink:#f5f5f7;--oz-ink2:#d1d1d6;--oz-muted:#98989d;--oz-faint:#7c7c80;--oz-line:rgba(84,84,88,.4);--oz-line2:rgba(84,84,88,.6);--oz-inv:#f5f5f7;--oz-oninv:#1d1d1f;--oz-hover:rgba(118,118,128,.2);
-  --oz-shadow:0 8px 32px rgba(0,0,0,.5),0 0 0 .5px rgba(255,255,255,.08);--oz-shadow-lift:0 12px 40px rgba(0,0,0,.6),0 0 0 .5px rgba(255,255,255,.1);--oz-good:#30d158;--oz-bad:#ff453a;--oz-warn:#ffd60a;--oz-today:rgba(118,118,128,.22);--oz-past:rgba(118,118,128,.06)}}
+  --oz-shadow:0 8px 32px rgba(0,0,0,.5),0 0 0 .5px rgba(255,255,255,.08);--oz-shadow-lift:0 12px 40px rgba(0,0,0,.6),0 0 0 .5px rgba(255,255,255,.1);--oz-good:#30d158;--oz-bad:#ff453a;--oz-warn:#ffd60a;--oz-today:rgba(118,118,128,.14);--oz-past:rgba(118,118,128,.06)}}
 .oz,.oz *{transition-timing-function:var(--oz-ease)}
 .oz-bg{background:var(--oz-bg)}.oz-side{background:var(--oz-side)}.oz-card{background:var(--oz-card)}.oz-soft{background:var(--oz-soft)}.oz-soft2{background:var(--oz-soft2)}
 .oz-ink{color:var(--oz-ink)}.oz-ink2{color:var(--oz-ink2)}.oz-muted{color:var(--oz-muted)}.oz-faint{color:var(--oz-faint)}
@@ -44,6 +44,7 @@ export const OZ_CSS = `
 textarea.oz-field{height:auto;padding:10px 12px;line-height:1.5;resize:vertical}
 select.oz-field{padding-right:28px}
 .oz-kbd{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:6px;background:var(--oz-soft2);color:var(--oz-faint);font-size:10.5px}
+.oz,.oz *{scrollbar-width:auto!important;scrollbar-color:auto!important}
 .oz ::-webkit-scrollbar,.oz-scroll::-webkit-scrollbar{width:10px;height:10px}.oz ::-webkit-scrollbar-track{background:transparent}.oz ::-webkit-scrollbar-thumb,.oz-scroll::-webkit-scrollbar-thumb{background:var(--oz-line2);border-radius:10px;border:3px solid transparent;background-clip:padding-box}.oz ::-webkit-scrollbar-button{display:none;width:0;height:0}
 .oz-seg-on{background:var(--oz-card);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)}.oz.oz-sombre .oz-seg-on{background:#636366}
 .oz-ico{width:15px;height:15px;flex:none;display:block}
